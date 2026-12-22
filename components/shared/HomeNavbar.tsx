@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const navLinks = [
   { href: "#workflow", label: "How it works" },
@@ -14,61 +14,50 @@ export default function HomeNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className="bg-[#28e99f] px-4 py-2 text-center text-[13px] font-medium text-[#1d3b2d]">
-        Preview checks on every pull request.{" "}
-        <a href="#examples" className="underline underline-offset-2">
-          See findings →
-        </a>
-      </div>
-      <nav className="border-b border-[rgba(61,59,79,0.12)] bg-[#e9e9e9]/95 backdrop-blur" aria-label="Main navigation">
-        <div className="mx-auto flex h-[64px] max-w-[1180px] items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2" aria-label="ShipSafer home">
-            <span className="grid size-8 place-items-center bg-[#3d3b4f] text-[#d1e5ff]">
-              <ShieldCheck size={16} />
-            </span>
-            <span className="ss-wordmark text-[20px]">ShipSafer</span>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(24,24,27,0.08)] bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex h-[68px] max-w-[1180px] items-center justify-between px-5" aria-label="Main navigation">
+        <Link href="/" className="ss-wordmark text-[22px] text-[#ff4017]" aria-label="ShipSafer home">
+          ShipSafer
+        </Link>
+
+        <div className="hidden items-center gap-7 md:flex">
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} className="text-[15px] text-[#18181b] hover:text-[#ff4017]">
+              {link.label}
+            </a>
+          ))}
+          <Link href="/login" className="text-[15px] text-[#18181b] hover:text-[#ff4017]">
+            Log in
           </Link>
-
-          <div className="hidden items-center gap-6 md:flex">
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="ss-mono text-[11px] tracking-[0.12em] text-[#3d3b4f] uppercase hover:text-[#5882ff]">
-                {link.label}
-              </a>
-            ))}
-            <Link href="/login" className="ss-mono text-[11px] tracking-[0.12em] text-[#3d3b4f] uppercase">
-              Log in
-            </Link>
-            <Link href="/signup" className="ss-btn ss-btn-dark min-h-9 px-4 text-sm">
-              Sign up
-            </Link>
-          </div>
-
-          <button
-            className="inline-flex size-10 items-center justify-center border border-[rgba(61,59,79,0.16)] bg-[#f4f4f4] md:hidden"
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="home-mobile-menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <Link href="/signup" className="ss-btn ss-btn-dark min-h-9 px-4">
+            Sign up
+          </Link>
         </div>
+
+        <button
+          className="inline-flex size-10 items-center justify-center rounded-[10px] bg-[#f4f4f5] md:hidden"
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="home-mobile-menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </nav>
 
       <nav
         id="home-mobile-menu"
         aria-label="Mobile navigation"
-        className="mx-4 mt-2 border border-[rgba(61,59,79,0.16)] bg-[#f4f4f4] px-5 py-3 md:hidden"
+        className="mx-4 mb-3 rounded-[15px] border border-[rgba(24,24,27,0.1)] bg-white px-5 py-3 shadow-[0_12px_16px_-4px_rgba(0,0,0,0.08)] md:hidden"
         hidden={!menuOpen}
       >
         {navLinks.map((link) => (
-          <a key={link.href} href={link.href} className="ss-mono block py-3 text-sm uppercase" onClick={() => setMenuOpen(false)}>
+          <a key={link.href} href={link.href} className="block py-3 text-sm" onClick={() => setMenuOpen(false)}>
             {link.label}
           </a>
         ))}
-        <Link href="/login" className="ss-mono block py-3 text-sm uppercase" onClick={() => setMenuOpen(false)}>
+        <Link href="/login" className="block py-3 text-sm" onClick={() => setMenuOpen(false)}>
           Log in
         </Link>
         <Link href="/signup" className="ss-btn ss-btn-dark mt-2 mb-2 w-full" onClick={() => setMenuOpen(false)}>

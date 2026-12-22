@@ -191,20 +191,20 @@ return () => {
     <div className="flex flex-col gap-5 px-5 py-6 md:px-8">
       <div>
         <h1 className="ss-display text-4xl">Repository Overview</h1>
-        <p className="mt-2 text-sm text-[#6b7280]">Your connected projects and pull requests, all in one place.</p>
+        <p className="mt-2 text-sm text-[#71717a]">Your connected projects and pull requests, all in one place.</p>
       </div>
       <div className="grid grid-cols-4 gap-3 max-[1100px]:grid-cols-2">
         {metrics.map(({ label, value, icon: Icon, loading, error, note }) => (
           <section key={label} className="ss-card min-w-0 p-4" aria-label={label} aria-busy={loading}>
-            <div className="mb-3 flex items-center gap-2 text-xs text-[#6b7280]">
-              <span className="grid size-7 place-items-center rounded-full bg-[#eef6ea] text-[#166534]">
+            <div className="mb-3 flex items-center gap-2 text-xs text-[#71717a]">
+              <span className="grid size-7 place-items-center rounded-full bg-[#fff1ed] text-[#ff4017]">
                 <Icon size={14} strokeWidth={1.7} />
               </span>
               {label}
             </div>
             <div className="flex items-end justify-between gap-2">
               <strong className="ss-display text-3xl">{loading || error ? "—" : value.toLocaleString()}</strong>
-              <span className="text-[11px] text-[#6b7280]">{loading ? "Loading…" : error ? "Unavailable" : note}</span>
+              <span className="text-[11px] text-[#71717a]">{loading ? "Loading…" : error ? "Unavailable" : note}</span>
             </div>
           </section>
         ))}
@@ -214,7 +214,7 @@ return () => {
         <select
           id="repository"
           value={selectedRepo?.id ?? ""}
-          className="h-11 min-w-[240px] cursor-pointer rounded-full border border-black/5 bg-[#f8fafc] px-4 text-sm"
+          className="h-11 min-w-[240px] cursor-pointer rounded-[10px] border border-[rgba(24,24,27,0.1)] bg-[#f4f4f5] px-4 text-sm"
           disabled={reposLoading || reposError || repos.length === 0}
           onChange={(event) => {
             const repository = repos.find(
@@ -236,38 +236,38 @@ return () => {
       <section className="ss-card min-w-0 p-5" aria-busy={pullsLoading}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-medium">Open Pull Requests</h2>
-          <span className="rounded-full bg-[#eef6ea] px-2.5 py-1 text-xs text-[#166534]">Live</span>
+          <span className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-xs text-[#ff4017]">Live</span>
         </div>
         {pullsLoading ? (
-          <div className="flex min-h-[168px] items-center justify-center rounded-[24px] bg-[#f8fafc] text-sm text-[#6b7280]" role="status">Loading pull requests…</div>
+          <div className="flex min-h-[168px] items-center justify-center rounded-[24px] bg-[#f4f4f5] text-sm text-[#71717a]" role="status">Loading pull requests…</div>
         ) : pullsError ? (
-          <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[24px] bg-[#f8fafc] px-3 py-6 text-center" role="status">
+          <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[24px] bg-[#f4f4f5] px-3 py-6 text-center" role="status">
             <GitPullRequest size={24} />
             <h3 className="text-sm font-medium">Pull requests are unavailable</h3>
-            <p className="max-w-sm text-sm text-[#6b7280]">We couldn’t load your GitHub pull requests. Please try again later.</p>
+            <p className="max-w-sm text-sm text-[#71717a]">We couldn’t load your GitHub pull requests. Please try again later.</p>
           </div>
         ) : prs.length === 0 ? (
-          <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[24px] bg-[#f8fafc] px-3 py-6 text-center">
+          <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[24px] bg-[#f4f4f5] px-3 py-6 text-center">
             <GitPullRequest size={24} />
             <h3 className="text-sm font-medium">No open pull requests</h3>
-            <p className="max-w-sm text-sm text-[#6b7280]">Open pull requests will appear here.</p>
+            <p className="max-w-sm text-sm text-[#71717a]">Open pull requests will appear here.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
             {prs.map((pr) => (
-              <article key={pr.id} className="flex min-w-0 items-center gap-3 rounded-[20px] bg-[#f8fafc] p-3.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#111111] text-white">
+              <article key={pr.id} className="flex min-w-0 items-center gap-3 rounded-[20px] bg-[#f4f4f5] p-3.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#18181b] text-white">
                   <GitPullRequest size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-medium break-words"><span className="text-[#6b7280]">#{pr.number}</span> {pr.title}</h3>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#6b7280]">
+                  <h3 className="text-sm font-medium break-words"><span className="text-[#71717a]">#{pr.number}</span> {pr.title}</h3>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#71717a]">
                     <span>{pr.head.ref}</span>
                     <ArrowRight size={12} />
                     <span>{pr.base.ref}</span>
                   </p>
                 </div>
-                <span className="rounded-full bg-[#eef6ea] px-2.5 py-1 text-[11px] text-[#166534]">Open</span>
+                <span className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-[11px] text-[#ff4017]">Open</span>
               </article>
             ))}
           </div>

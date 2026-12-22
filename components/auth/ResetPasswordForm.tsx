@@ -45,12 +45,12 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#e9e9e9] px-5 py-24">
+    <main className="flex min-h-svh items-center justify-center bg-white px-5 py-24">
       <section className="ss-card w-full max-w-md p-8">
-        <Link href="/" className="ss-wordmark mb-8 inline-block text-[26px]">
+        <Link href="/" className="ss-wordmark mb-8 inline-block text-[26px] text-[#ff4017]">
           ShipSafer
         </Link>
-        <p className="ss-mono text-[11px] tracking-[0.14em] text-[#5882ff] uppercase">[ reset access ]</p>
+        <p className="ss-mono text-[11px] tracking-[0.14em] text-[#ff4017] uppercase">Reset access</p>
         <h1 className="ss-display mt-3 text-4xl">Choose a new password</h1>
         {message ? (
           <p role="status" className="mt-5 text-sm text-[var(--ss-safe)]">{message}</p>
@@ -62,11 +62,11 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-busy={pending}>
               <div className="space-y-2">
                 <Label htmlFor="new-password">New password</Label>
-                <Input id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required placeholder="At least 8 characters" className="h-12 rounded-none border border-[rgba(61,59,79,0.16)] bg-white px-4" />
+                <Input id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required placeholder="At least 8 characters" className="ss-input h-12" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">Confirm new password</Label>
-                <Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required placeholder="Re-enter your new password" className="h-12 rounded-none border border-[rgba(61,59,79,0.16)] bg-white px-4" />
+                <Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required placeholder="Re-enter your new password" className="ss-input h-12" />
               </div>
               {error && <p role="alert" className="text-sm text-[var(--ss-fail)]">{error}</p>}
               <Button type="submit" disabled={pending} className="ss-btn ss-btn-dark h-12 w-full cursor-pointer">{pending ? "Changing password…" : "Change password"}</Button>

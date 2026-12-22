@@ -16,18 +16,23 @@ export default function HomeLiveFeed({ items }: { items: LiveFinding[] }) {
   return (
     <div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {shown.map((item) => (
-          <article key={`${item.repo}-${item.number}`} className="ss-card flex min-h-[188px] min-w-0 flex-col">
-            <div className="flex items-center justify-between gap-3 border-b border-[rgba(61,59,79,0.12)] px-4 py-3">
-              <p className="ss-mono truncate text-[11px] tracking-[0.08em] text-[#6b6980] uppercase">{item.repo}</p>
+        {shown.map((item, index) => (
+          <article
+            key={`${item.repo}-${item.number}`}
+            className="ss-soft-card"
+            style={{ animationDelay: `${index * 70}ms` }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="ss-mono truncate text-[11px] tracking-[0.08em] text-[#a1a1aa] uppercase">{item.repo}</p>
               <span className="ss-pill shrink-0">{item.category}</span>
             </div>
-            <div className="flex flex-1 flex-col px-4 py-4">
-              <p className="ss-mono text-[11px] text-[#28e99f]">shipsafer</p>
-              <p className="mt-2 text-base font-semibold leading-6 text-[#3d3b4f]">{item.title}</p>
-            </div>
-            <div className="border-t border-[rgba(61,59,79,0.12)] bg-[#e4e4e4] px-4 py-3 text-center">
-              <span className="ss-mono text-[11px] tracking-[0.12em] text-[#3d3b4f] uppercase">See PR → #{item.number}</span>
+            <p className="mt-4 text-[16px] font-medium leading-6 text-[#18181b]">{item.title}</p>
+            <div className="mt-5 flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-xs text-[#ff4017]">
+                <span className="ss-pulse size-1.5 rounded-full bg-[#ff4017]" />
+                Failed
+              </span>
+              <span className="ss-mono text-[11px] tracking-[0.08em] text-[#71717a] uppercase">PR #{item.number}</span>
             </div>
           </article>
         ))}

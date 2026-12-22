@@ -1,26 +1,35 @@
 import Link from "next/link";
-import { CheckCircle2, XCircle } from "lucide-react";
 import HomeLiveFeed from "@/components/pages/HomeLiveFeed";
-import PixelField from "@/components/pages/PixelField";
+import HeroStack from "@/components/pages/HeroStack";
+import RequestLog from "@/components/pages/RequestLog";
 import Reveal from "@/components/pages/Reveal";
 
 const installationUrl = "https://github.com/apps/shipsaferauth/installations/new";
 
 const workflow = [
   {
-    step: "STEP 01",
     title: "Connect the repository",
     copy: "Install ShipSafer on GitHub and choose the projects that should be checked before merge.",
+    tone: "bg-[#fff4ef]",
+    preview: ["acme/storefront", "acme/api-service", "acme/accounts"],
   },
   {
-    step: "STEP 02",
     title: "Open the preview",
     copy: "Each pull request gets a live preview. ShipSafer runs page, API, and flow checks against that build.",
+    tone: "bg-[#f4f7f4]",
+    preview: ["preview.acme.dev/pr-184", "GET /api/health", "POST /checkout"],
   },
   {
-    step: "STEP 03",
+    title: "Read the failing request",
+    copy: "A 200 is not enough. ShipSafer inspects the response body and records the break that would reach users.",
+    tone: "bg-[#f6f4fb]",
+    preview: ["HTTP 200", "address: empty", "merge held"],
+  },
+  {
     title: "Hold the merge",
     copy: "Failed checks stay visible on the pull request so a broken release does not reach users.",
+    tone: "bg-[#fbf8ef]",
+    preview: ["Checkout flow failed", "API health failed", "Auth redirect passed"],
   },
 ];
 
@@ -81,104 +90,90 @@ const faqs = [
   },
 ];
 
+const marqueeItems = ["Page health", "API health", "UI flows", "Visual diffs", "Perf budgets", "Merge gates"];
+
 export default function Hero() {
   return (
-    <main className="ss-shell min-h-screen text-[#3d3b4f]" id="top">
-      <section className="ss-hero-wash relative overflow-hidden px-5 pt-36 pb-0 md:pt-40" aria-labelledby="hero-title">
-        <div className="relative mx-auto grid max-w-[1180px] gap-10 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <div>
-            <p className="ss-mono text-[12px] tracking-[0.14em] text-[#d1e5ff]/70 uppercase">fig 1. preview check agent</p>
-            <h1 id="hero-title" className="ss-display mt-5 max-w-3xl text-[clamp(2.6rem,6vw,4.4rem)] leading-[0.98] text-[#d1e5ff]">
-              The preview checker that catches real breaks
+    <main className="ss-shell min-h-screen text-[#18181b]" id="top">
+      <section className="relative overflow-hidden px-5 pt-28 pb-16 md:pt-32" aria-labelledby="hero-title">
+        <div className="mx-auto grid max-w-[1080px] items-center gap-14 lg:grid-cols-[1fr_0.92fr]">
+          <div className="max-w-xl">
+            <p className="ss-mono text-[11px] tracking-[0.16em] text-[#a1a1aa] uppercase">Preview checks for GitHub</p>
+            <h1 id="hero-title" className="ss-display mt-4 text-[clamp(2.5rem,4.6vw,3.6rem)] leading-[1.05]">
+              Catch the break
+              <br />
+              before merge
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-7 text-[#d1e5ff]/75">
-              ShipSafer is built to surface the bugs that slip through pull request review.
+            <p className="mt-5 max-w-md text-[17px] leading-7 text-[#71717a]">
+              ShipSafer checks the live pull request preview and holds the merge when a real break would reach users.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/signup" className="ss-btn ss-btn-dark">
+                Get started
+              </Link>
               <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="ss-btn ss-btn-ghost">
                 Connect GitHub
               </a>
-              <Link href="/signup" className="ss-btn ss-btn-black">
-                Get started
-              </Link>
             </div>
-            <p className="ss-mono mt-4 text-[12px] tracking-[0.08em] text-[#d1e5ff]/55 uppercase">
-              Set up in 5 minutes • Preview checks on every PR
+          </div>
+
+          <HeroStack />
+        </div>
+      </section>
+
+      <section className="overflow-hidden border-y border-[rgba(24,24,27,0.08)] py-4" aria-label="Check types">
+        <div className="ss-marquee gap-10 pr-10">
+          {[...marqueeItems, ...marqueeItems].map((item, index) => (
+            <span key={`${item}-${index}`} className="ss-mono text-[12px] tracking-[0.14em] text-[#71717a] uppercase">
+              {item}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-10" aria-label="ShipSafer in numbers">
+        <div className="mx-auto grid max-w-[1180px] gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { value: "6", label: "Check types" },
+            { value: "Every PR", label: "Preview checks" },
+            { value: "Live", label: "Preview builds" },
+            { value: "Hold", label: "Failed merges" },
+          ].map((item) => (
+            <div key={item.label} className="text-center">
+              <p className="ss-display text-4xl">{item.value}</p>
+              <p className="ss-mono mt-2 text-[11px] tracking-[0.12em] text-[#71717a] uppercase">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="px-5 py-20" id="workflow" aria-labelledby="workflow-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="workflow-title" className="ss-display max-w-3xl text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1.02]">
+              Checks that work on the live preview
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-[#71717a]">
+              ShipSafer follows the pull request from install to merge gate, and keeps a failed build off production.
             </p>
-          </div>
-
-          <div className="border border-[rgba(209,229,255,0.18)] bg-[#343246] p-5">
-            <div className="flex items-center justify-between gap-3">
-              <p className="ss-mono text-[11px] tracking-[0.1em] text-[#d1e5ff]/60 uppercase">acme/storefront · PR #184</p>
-              <span className="ss-mono text-[11px] tracking-[0.1em] text-[#ffb4b4] uppercase">Merge held</span>
-            </div>
-            <ul className="mt-4 divide-y divide-[rgba(209,229,255,0.1)]">
-              {[
-                { label: "Checkout flow", result: "Failed on empty address", ok: false },
-                { label: "API health", result: "Returned 503", ok: false },
-                { label: "Visual diff", result: "Mobile layout drifted", ok: false },
-                { label: "Auth redirect", result: "Session stayed intact", ok: true },
-              ].map((item) => (
-                <li key={item.label} className="flex items-start gap-3 py-3">
-                  {item.ok ? (
-                    <CheckCircle2 className="mt-0.5 text-[#28e99f]" size={16} />
-                  ) : (
-                    <XCircle className="mt-0.5 text-[#ffb4b4]" size={16} />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium text-[#d1e5ff]">{item.label}</p>
-                    <p className="text-sm text-[#d1e5ff]/60">{item.result}</p>
+          </Reveal>
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {workflow.map((item, index) => (
+              <Reveal key={item.title} delay={index * 70}>
+                <article className="overflow-hidden rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white">
+                  <div className={`${item.tone} px-6 py-8`}>
+                    <div className="ss-card mx-auto max-w-sm space-y-2 p-4">
+                      {item.preview.map((line) => (
+                        <p key={line} className="ss-mono rounded-[10px] bg-[#f4f4f5] px-3 py-2 text-[12px] text-[#3f3f46]">
+                          {line}
+                        </p>
+                      ))}
+                    </div>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="relative h-28 border-t border-dashed border-[rgba(209,229,255,0.25)] md:h-36">
-          <PixelField tone="slate" />
-        </div>
-      </section>
-
-      <section className="border-b border-[rgba(61,59,79,0.12)] px-5 py-16" id="workflow" aria-labelledby="workflow-title">
-        <div className="mx-auto max-w-[1180px]">
-          <Reveal>
-            <p className="ss-kicker">[ How it works ]</p>
-            <h2 id="workflow-title" className="ss-display mt-3 text-[clamp(2rem,4vw,3.2rem)]">
-              How it works
-            </h2>
-          </Reveal>
-          <div className="ss-gridline mt-10 border border-[rgba(61,59,79,0.14)] p-6 md:p-8">
-            <div className="grid gap-8 md:grid-cols-3">
-              {workflow.map((item, index) => (
-                <Reveal key={item.step} delay={index * 80}>
-                  <article>
-                    <p className="ss-mono text-[12px] tracking-[0.12em] text-[#5882ff]">{item.step}</p>
-                    <h3 className="mt-3 text-xl font-semibold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#6b6980]">{item.copy}</p>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-16" aria-labelledby="anatomy-title">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="ss-hatch mb-10 h-10 border-y border-[rgba(61,59,79,0.12)]" />
-          <Reveal>
-            <p className="ss-kicker">[ Anatomy of a preview check ]</p>
-            <h2 id="anatomy-title" className="ss-display mt-3 text-[clamp(2rem,4vw,3.2rem)] text-[#5882ff]">
-              The anatomy of a ShipSafer PR check
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid gap-px bg-[rgba(61,59,79,0.14)] md:grid-cols-2 xl:grid-cols-3">
-            {anatomy.map((item, index) => (
-              <Reveal key={item.title} delay={index * 50}>
-                <article className="h-full bg-[#e9e9e9] p-6">
-                  <p className="ss-mono text-[11px] tracking-[0.12em] text-[#6b6980] uppercase">0{index + 1}</p>
-                  <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#6b6980]">{item.copy}</p>
+                  <div className="px-6 py-6">
+                    <h3 className="text-xl font-medium">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.copy}</p>
+                  </div>
                 </article>
               </Reveal>
             ))}
@@ -186,55 +181,72 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="border-y border-[rgba(61,59,79,0.12)]" id="examples" aria-labelledby="examples-title">
-        <div className="relative overflow-hidden bg-[#c8f7df] px-5 py-16 text-center">
-          <div className="absolute inset-0 opacity-80">
-            <PixelField tone="mint" />
-          </div>
-          <div className="relative mx-auto max-w-4xl">
-            <p className="ss-mono text-[12px] tracking-[0.14em] text-[#3d3b4f]/70 uppercase">preview.acme.dev/pr-184</p>
-            <h2 id="examples-title" className="ss-display mt-3 text-[clamp(1.55rem,3.4vw,2.7rem)] leading-[1.05] md:whitespace-nowrap">
-              HTTP 200. The checkout body was empty.
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="anatomy-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="anatomy-title" className="ss-display text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1.02]">
+              What a preview check covers
             </h2>
-            <p className="mt-3 text-base text-[#3d3b4f]/75 md:text-lg">
-              The preview answered, the payload failed, and the merge stayed blocked.
-            </p>
-            <div className="mx-auto mt-6 max-w-2xl border border-[rgba(61,59,79,0.16)] bg-[#f4f4f4]/90 px-4 py-3 text-left">
-              <p className="ss-mono text-[12px] leading-6 text-[#3d3b4f]">
-                GET&nbsp;&nbsp;/api/health&nbsp;&nbsp;&nbsp;200&nbsp;&nbsp;db: connection refused
-                <br />
-                POST /checkout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;200&nbsp;&nbsp;address: empty
-                <br />
-                GET&nbsp;&nbsp;/reset?token=…&nbsp;200&nbsp;&nbsp;token: reusable
-              </p>
-            </div>
+          </Reveal>
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {anatomy.map((item, index) => (
+              <Reveal key={item.title} delay={index * 40}>
+                <article className="h-full rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white p-6">
+                  <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">0{index + 1}</p>
+                  <h3 className="mt-3 text-lg font-medium">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.copy}</p>
+                </article>
+              </Reveal>
+            ))}
           </div>
         </div>
+      </section>
 
-        <div className="mx-auto max-w-[1180px] px-5 py-14">
+      <section className="px-5 py-20" id="examples" aria-labelledby="examples-title">
+        <div className="mx-auto grid max-w-[1080px] items-center gap-10 lg:grid-cols-[1fr_0.92fr]">
           <Reveal>
-            <p className="mx-auto max-w-2xl text-center text-[clamp(1.35rem,3vw,1.9rem)] leading-snug font-semibold">
+            <p className="ss-mono text-[12px] tracking-[0.12em] text-[#a1a1aa] uppercase">preview.acme.dev/pr-184</p>
+            <h2 id="examples-title" className="ss-display mt-3 text-[clamp(1.9rem,3.6vw,2.8rem)] leading-[1.08]">
+              HTTP 200. The checkout body was empty.
+            </h2>
+            <p className="mt-4 max-w-md text-base leading-7 text-[#71717a]">
+              The preview answered, the payload failed, and the merge stayed blocked.
+            </p>
+          </Reveal>
+          <Reveal delay={80}>
+            <RequestLog />
+          </Reveal>
+        </div>
+        <div className="mx-auto mt-16 max-w-[1080px]">
+          <Reveal>
+            <p className="max-w-2xl text-[clamp(1.4rem,3vw,2rem)] leading-snug font-medium">
               See the break before your users do.
             </p>
-            <p className="mx-auto mt-3 max-w-xl text-center text-base text-[#6b6980]">
+            <p className="mt-3 max-w-xl text-base text-[#71717a]">
               Open the pull request, read what failed, and merge only when the preview is safe.
             </p>
           </Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             {featuredFindings.map((card, index) => (
               <Reveal key={card.repo} delay={index * 80}>
-                <article className="ss-card flex h-full flex-col">
-                  <div className="flex items-center justify-between gap-3 border-b border-[rgba(61,59,79,0.12)] px-4 py-3">
-                    <p className="ss-mono text-[11px] tracking-[0.08em] text-[#6b6980] uppercase">{card.repo}</p>
+                <article className="ss-review">
+                  <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                    <p className="ss-mono text-[11px] tracking-[0.08em] text-[#a1a1aa] uppercase">{card.repo}</p>
                     <span className="ss-pill">{card.category}</span>
                   </div>
-                  <div className="flex flex-1 flex-col px-4 py-4">
-                    <p className="ss-mono text-[11px] text-[#28e99f]">shipsafer</p>
-                    <h3 className="mt-2 text-lg font-semibold leading-6">{card.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-[#6b6980]">{card.detail}</p>
+                  <div className="px-5 pt-4">
+                    <h3 className="text-lg font-medium leading-6">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-[#71717a]">{card.detail}</p>
                   </div>
-                  <div className="border-t border-[rgba(61,59,79,0.12)] bg-[#e4e4e4] px-4 py-3 text-center">
-                    <span className="ss-mono text-[11px] tracking-[0.12em] uppercase">See finding →</span>
+                  <div className="mx-5 mt-4 rounded-[12px] bg-[#18181b] px-3 py-3">
+                    <p className="ss-mono text-[11px] text-white/70">preview check · failed · merge held</p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-[rgba(24,24,27,0.08)] px-5 py-4">
+                    <span className="inline-flex items-center gap-2 text-xs text-[#ff4017]">
+                      <span className="ss-pulse size-1.5 rounded-full bg-[#ff4017]" />
+                      Failed
+                    </span>
+                    <span className="ss-mono text-[11px] tracking-[0.08em] text-[#71717a] uppercase">Review</span>
                   </div>
                 </article>
               </Reveal>
@@ -243,14 +255,13 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="px-5 py-16" id="features" aria-labelledby="live-title">
-        <div className="mx-auto max-w-[1180px]">
+      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" id="features" aria-labelledby="live-title">
+        <div className="mx-auto max-w-[1080px]">
           <Reveal>
-            <p className="ss-kicker">[ Live findings ]</p>
-            <h2 id="live-title" className="ss-display mt-3 text-[clamp(2rem,4vw,3.2rem)]">
+            <h2 id="live-title" className="ss-display text-[clamp(2rem,4vw,3rem)]">
               Catching breaks in real time
             </h2>
-            <p className="mt-3 max-w-2xl text-[#6b6980]">
+            <p className="mt-3 max-w-xl text-[#71717a]">
               Illustrative findings from preview checks, API health, and release gates.
             </p>
           </Reveal>
@@ -260,65 +271,66 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="border-t border-[rgba(61,59,79,0.12)] px-5 py-16" aria-labelledby="faq-title">
+      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="faq-title">
         <div className="mx-auto max-w-[860px]">
           <Reveal>
-            <p className="ss-kicker text-center">[ FAQ ]</p>
-            <h2 id="faq-title" className="ss-display mt-3 text-center text-[clamp(2rem,4vw,3rem)]">
+            <h2 id="faq-title" className="ss-display text-center text-[clamp(2rem,4vw,3rem)]">
               Questions, answered.
             </h2>
           </Reveal>
-          <div className="mt-8 divide-y divide-[rgba(61,59,79,0.12)] border border-[rgba(61,59,79,0.14)] bg-[#f4f4f4]">
+          <div className="mt-8 divide-y divide-[rgba(24,24,27,0.08)] overflow-hidden rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white">
             {faqs.map((item) => (
               <details key={item.q} className="px-5 py-4">
                 <summary className="cursor-pointer font-medium">{item.q}</summary>
-                <p className="mt-2 text-sm leading-6 text-[#6b6980]">{item.a}</p>
+                <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="ss-hero-wash px-5 py-20 text-center" aria-labelledby="cta-title">
+      <section className="bg-[#18181b] px-5 py-20 text-white" aria-labelledby="cta-title">
         <Reveal>
-          <h2 id="cta-title" className="ss-display text-[clamp(2rem,4vw,3.2rem)] text-[#d1e5ff]">
-            Catch bugs humans miss on the preview
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[#d1e5ff]/70">
-            Connect GitHub and review preview failures before merge.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="ss-btn ss-btn-black">
-              Start now
-            </Link>
-            <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="ss-btn ss-btn-ghost">
-              Connect GitHub
-            </a>
+          <div className="mx-auto max-w-[1180px]">
+            <h2 id="cta-title" className="ss-display text-[clamp(2.2rem,4.5vw,3.6rem)]">
+              Catch bugs humans miss on the preview
+            </h2>
+            <p className="mt-4 max-w-xl text-white/65">
+              Connect GitHub and review preview failures before merge.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/signup" className="ss-btn ss-btn-dark">
+                Start now
+              </Link>
+              <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="ss-btn bg-white/10 text-white">
+                Connect GitHub
+              </a>
+            </div>
           </div>
         </Reveal>
       </section>
 
-      <footer className="border-t border-[rgba(61,59,79,0.12)] bg-[#e9e9e9]">
-        <div className="mx-auto grid max-w-[1180px] gap-8 px-5 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
+      <footer className="bg-[#18181b] text-white">
+        <div className="mx-auto grid max-w-[1180px] gap-8 border-t border-white/10 px-5 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <Link href="/" className="ss-wordmark text-[22px]">ShipSafer</Link>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-[#6b6980]">
+            <Link href="/" className="ss-wordmark text-[22px] text-white">ShipSafer</Link>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
               Catch broken flows, API failures, and regressions before they reach users.
             </p>
           </div>
           <div className="flex flex-col gap-3">
-            <span className="ss-mono text-[11px] tracking-[0.12em] uppercase">Product</span>
-            <a href="#examples" className="text-sm text-[#6b6980] hover:text-[#3d3b4f]">Examples</a>
-            <a href="#features" className="text-sm text-[#6b6980] hover:text-[#3d3b4f]">Checks</a>
-            <Link href="/signup" className="text-sm text-[#6b6980] hover:text-[#3d3b4f]">Sign up</Link>
+            <span className="ss-mono text-[11px] tracking-[0.12em] text-white/45 uppercase">Product</span>
+            <a href="#examples" className="text-sm text-white/75 hover:text-white">Examples</a>
+            <a href="#features" className="text-sm text-white/75 hover:text-white">Checks</a>
+            <Link href="/signup" className="text-sm text-white/75 hover:text-white">Sign up</Link>
           </div>
           <div className="flex flex-col gap-3">
-            <span className="ss-mono text-[11px] tracking-[0.12em] uppercase">Account</span>
-            <Link href="/login" className="text-sm text-[#6b6980] hover:text-[#3d3b4f]">Log in</Link>
-            <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-[#6b6980] hover:text-[#3d3b4f]">
+            <span className="ss-mono text-[11px] tracking-[0.12em] text-white/45 uppercase">Account</span>
+            <Link href="/login" className="text-sm text-white/75 hover:text-white">Log in</Link>
+            <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 hover:text-white">
               Connect GitHub
             </a>
-            <p className="text-sm text-[#6b6980]">© 2026 ShipSafer</p>
+            <p className="text-sm text-white/45">© 2026 ShipSafer</p>
           </div>
         </div>
       </footer>

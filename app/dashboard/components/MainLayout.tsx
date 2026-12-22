@@ -24,7 +24,7 @@ export default function MainLayout() {
     }, []);
 
     return (
-        <div className="ss-dash min-h-dvh text-[14px] text-[#3d3b4f]">
+        <div className="ss-dash min-h-dvh text-[14px] text-[#18181b]">
           <div className="mx-auto flex min-h-dvh w-full max-w-[1840px] overflow-clip">
             <Sidebar
                 open={sidebarOpen}
