@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
+import Logo from "@/components/shared/Logo";
 import {
   Activity,
   ChevronRight,
@@ -76,12 +76,7 @@ export default function Sidebar({
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <Link
-            href="/"
-            className="ss-wordmark text-[24px] text-[#ff4017] no-underline"
-          >
-            ShipSafer
-          </Link>
+          <Logo size="lg" />
           <button
             ref={closeRef}
             type="button"

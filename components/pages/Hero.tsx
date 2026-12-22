@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "@/components/shared/Logo";
 import HomeLiveFeed from "@/components/pages/HomeLiveFeed";
 import HeroStack from "@/components/pages/HeroStack";
 import RequestLog from "@/components/pages/RequestLog";
@@ -313,7 +314,7 @@ export default function Hero() {
       <footer className="bg-[#18181b] text-white">
         <div className="mx-auto grid max-w-[1180px] gap-8 border-t border-white/10 px-5 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <Link href="/" className="ss-wordmark text-[22px] text-white">ShipSafer</Link>
+            <Logo tone="dark" />
             <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
               Catch broken flows, API failures, and regressions before they reach users.
             </p>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Logo from "@/components/shared/Logo";
 
 export default function ResetPasswordForm({ token }: { token: string }) {
   const [pending, setPending] = useState(false);
@@ -47,9 +48,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-white px-5 py-24">
       <section className="ss-card w-full max-w-md p-8">
-        <Link href="/" className="ss-wordmark mb-8 inline-block text-[26px] text-[#ff4017]">
-          ShipSafer
-        </Link>
+        <Logo size="lg" className="mb-8" />
         <p className="ss-mono text-[11px] tracking-[0.14em] text-[#ff4017] uppercase">Reset access</p>
         <h1 className="ss-display mt-3 text-4xl">Choose a new password</h1>
         {message ? (

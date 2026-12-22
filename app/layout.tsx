@@ -28,6 +28,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "ShipSafer | Production Ready Shipping Software",
   description: "Catch broken flows, API failures, and regressions before they reach production.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

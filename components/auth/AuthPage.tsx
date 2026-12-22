@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff } from "lucide-react";
 import AuthFlow from "@/components/auth/AuthFlow";
+import Logo from "@/components/shared/Logo";
 
 type AuthMode = "login" | "signup";
 
@@ -105,9 +106,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
       <section className="flex min-h-0 items-center justify-center overflow-hidden px-4 py-3 sm:px-5">
       <div className={`ss-card w-full max-w-md ${isLogin ? "p-6" : "p-5"}`}>
         <div className="w-full">
-          <Link href="/" className={`ss-wordmark inline-block text-[24px] text-[#ff4017] ${isLogin ? "mb-5" : "mb-3"}`}>
-            ShipSafer
-          </Link>
+          <Logo size="lg" className={isLogin ? "mb-5" : "mb-3"} />
 
           <div className={isLogin ? "mb-5" : "mb-3"}>
             <p className="ss-mono text-[11px] tracking-[0.14em] text-[#ff4017] uppercase">

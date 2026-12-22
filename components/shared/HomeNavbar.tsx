@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import Logo from "@/components/shared/Logo";
 
 const navLinks = [
   { href: "#workflow", label: "How it works" },
@@ -16,9 +17,7 @@ export default function HomeNavbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(24,24,27,0.08)] bg-white/90 backdrop-blur">
       <nav className="mx-auto flex h-[68px] max-w-[1180px] items-center justify-between px-5" aria-label="Main navigation">
-        <Link href="/" className="ss-wordmark text-[22px] text-[#ff4017]" aria-label="ShipSafer home">
-          ShipSafer
-        </Link>
+        <Logo />
 
         <div className="hidden items-center gap-7 md:flex">
           {navLinks.map((link) => (
