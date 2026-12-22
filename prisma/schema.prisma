@@ -1,0 +1,36 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  passwordHash String?
+  createdAt DateTime @default(now())
+
+  passwordResetTokenHash   String?   @unique
+  passwordResetExpiresAt   DateTime?
+  passwordResetRequestedAt DateTime?
+
+  githubConnection GitHubConnection?
+}
+
+model GitHubConnection {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  githubUserId         String    @unique
+  encryptedAccessToken String
+  encryptedRefreshToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  createdAt            DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
