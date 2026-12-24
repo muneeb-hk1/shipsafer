@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Hero from "@/components/pages/Hero";
 
 export const metadata: Metadata = {
-  title: "Ship with confidence | ShipSafer",
-  description: "See ShipSafer catch broken flows, API failures, and regressions before they reach users.",
+  title: "ShipSafer — An AI Release Intelligence Agent",
+  description: "ShipSafer understands software changes, investigates their potential impact, validates application behaviour, and helps developers make safer release decisions.",
 };
 
 export default function Home() {

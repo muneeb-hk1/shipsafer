@@ -7,8 +7,8 @@ import Logo from "@/components/shared/Logo";
 
 const navLinks = [
   { href: "#workflow", label: "How it works" },
-  { href: "#examples", label: "Examples" },
-  { href: "#features", label: "Checks" },
+  { href: "#features", label: "Features" },
+  { href: "#example", label: "Example" },
 ];
 
 export default function HomeNavbar() {
@@ -28,7 +28,7 @@ export default function HomeNavbar() {
           <Link href="/login" className="text-[15px] text-[#18181b] hover:text-[#ff4017]">
             Log in
           </Link>
-          <Link href="/signup" className="ss-btn ss-btn-dark min-h-9 px-4">
+          <Link href="/signup" className="ss-btn ss-btn-dark">
             Sign up
           </Link>
         </div>

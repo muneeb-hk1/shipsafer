@@ -23,7 +23,7 @@ export default function Navbar({ onMenuClick, sidebarOpen, activeView }: NavbarP
         <span className="max-w-60 truncate text-sm text-[#71717a] max-[768px]:hidden">Welcome{session?.user?.name ? `, ${session.user.name}` : ""}</span>
         <span className="inline-flex items-center gap-2 rounded-full bg-[#fff1ed] px-3 py-2 text-xs font-medium whitespace-nowrap">
           <ShieldCheck size={14} className="text-[#ff4017]" />
-          Your workspace
+          Release intelligence
         </span>
       </div>
     </header>

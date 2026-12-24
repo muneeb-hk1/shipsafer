@@ -6,6 +6,13 @@ ShipSafer is one Next.js application. The landing page, login, dashboard, API ro
 
 The product goal: a developer signs in, connects GitHub, sees repositories and pull requests, and later runs automated checks on a pull-request preview before merge. Accounts, the dashboard, repository listing, pull-request listing, password reset, and a partial check runner exist in code. Several later testing features are still incomplete.
 
+Read this distinction first:
+
+- **What the landing page describes** is the future product: connect a repo, open a preview, run checks, hold the merge.
+- **What the running app does today** is accounts, a dashboard that lists GitHub repositories and open pull requests, password reset, and a few unfinished check/webhook endpoints.
+
+The landing-page findings, request log, and auth-page animation are sample illustrations. They are not live check results.
+
 ---
 
 ## 1. Big picture
@@ -67,10 +74,12 @@ There is no separate backend server. A page is a React file under `app/`. An API
 
 ## 3. How a request moves
 
-Every browser visit goes through the root layout first.
+Page requests and API requests do not take the same path.
+
+### Page request
 
 ```text
-Browser requests a URL
+Browser opens /dashboard
         │
         ▼
 app/layout.tsx
@@ -80,25 +89,39 @@ app/layout.tsx
   wraps children in AuthSessionProvider
   renders NavbarWrapper
         │
-        ├── URL is a page  → app/.../page.tsx
-        └── URL is /api/*  → app/api/.../route.ts
+        ▼
+app/dashboard/page.tsx
+  getServerSession(authOptions)
+  no session → redirect /login
+  session    → MainLayout
+        │
+        ▼
+browser JS later calls /api/github/repositories
 ```
 
-### Page request
-
-1. `app/layout.tsx` builds the HTML shell.
+1. `app/layout.tsx` builds the HTML shell for pages.
 2. `NavbarWrapper` looks at the current path and chooses a navbar, or hides it.
 3. The matching `page.tsx` renders.
 4. Client components may then call `/api/...` with `fetch`.
 
 ### API request
 
-1. Next.js matches the folder path under `app/api/` to a `route.ts` file.
-2. The exported `GET` or `POST` function runs on the server.
-3. The handler may read the session, query PostgreSQL, call GitHub, or send email.
-4. It returns JSON. The browser component updates its local React state from that JSON.
+```text
+Browser or GitHub calls /api/...
+        │
+        ▼
+app/api/.../route.ts
+  GET or POST runs on the server
+  may read the session cookie
+  may query PostgreSQL, call GitHub, or send email
+        │
+        ▼
+JSON response
+```
 
-There is no `middleware.ts`. Route protection is done inside the page or API handler that needs it.
+API routes do **not** render `app/layout.tsx`, the navbar, or React pages. They only run the matching `route.ts` handler.
+
+There is no `middleware.ts`. Route protection is done inside the page or API handler that needs it. A visitor can open `/login` without a session. A visitor who opens `/dashboard` without a session is redirected. `/api/github/repositories` returns 401 without `session.user.id`.
 
 ---
 
@@ -168,6 +191,14 @@ Client components (`"use client"`) can use browser APIs, React state, and NextAu
 
 The landing findings are sample data. They are not loaded from the database.
 
+`NavbarWrapper` rules:
+
+- `/` uses `HomeNavbar`
+- `/login`, `/signup`, and `/dashboard` hide the shared navbar
+- every other page, including `/reset-password`, uses the fallback `Navbar`
+
+There is no `app/dashboard/layout.tsx`. Dashboard chrome is assembled inside `MainLayout`.
+
 ---
 
 ## 6. Authentication and sessions
@@ -196,6 +227,8 @@ browser redirects to /login
 ```
 
 Signup creates the account. It does not sign the user in.
+
+Signup checks that name and email are non-empty and that the password is at least 8 characters. It lowercases the email. It does not run a full email-format check. A duplicate email returns 409. Success returns 201 and the browser goes to `/login`.
 
 ### 6.2 Email/password login
 
@@ -229,13 +262,15 @@ browser goes to /dashboard
 
 ### 6.3 Google and GitHub sign-in
 
-The signup page also offers Google and GitHub buttons. Those call `signIn("google")` or `signIn("github")` and send the user through the provider, then back to `/dashboard`.
+The signup page also offers Google and GitHub buttons. Those call `signIn("google")` or `signIn("github")` and send the user through the provider, then back to `/dashboard`. Login with email/password is the credentials path. OAuth buttons appear on the signup screen.
 
 `auth.ts` configures those providers with `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_GITHUB_ID`, and `AUTH_GITHUB_SECRET`.
 
 The JWT callback stores `appUserId` only when the provider is `"credentials"`. A Google or GitHub login can create a NextAuth session and open `/dashboard`, because the dashboard only checks that a session exists. That session does not get `session.user.id`. `/api/github/repositories` then returns 401, because it requires `session.user.id`.
 
 OAuth sign-in also does not create a local `User` row and does not save GitHub tokens into `GitHubConnection`.
+
+This GitHub **sign-in** button is not the same thing as connecting the ShipSafer GitHub App. Signing in with GitHub only creates a NextAuth session. It does not install the app, and it does not write `GitHubConnection`.
 
 ### 6.4 Dashboard protection and logout
 
@@ -271,11 +306,21 @@ clear the reset fields so the link works once
 
 The public forgot-password response is the same for known and unknown emails. If email delivery fails, the stored token is cleared so the user can retry.
 
+On `/reset-password`, the page reads `token` from the query string. The form rejects a token that is not 64 hex characters before it calls the API. The new password must be at least 8 characters and at most 72 bytes. After success, the form removes the token from the address bar. The page also sets `referrer: no-referrer` and `robots: noindex` so the token is less likely to leak.
+
 ---
 
-## 7. GitHub: two different connections
+## 7. GitHub: three different GitHub paths
 
-ShipSafer talks to GitHub in two separate ways. Mixing them up is the most common source of confusion in this repo.
+ShipSafer talks to GitHub in three separate ways. Mixing them up is the most common source of confusion in this repo.
+
+| Path | What the user does | What the code uses | What it does today |
+| --- | --- | --- | --- |
+| GitHub sign-in | Clicks GitHub on `/signup` | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | Creates a NextAuth session only |
+| User GitHub connection | Needs a saved `GitHubConnection` row | User access token | Lists that user's installed repositories |
+| Server GitHub App | Nothing in the UI | `GITHUB_APP_ID`, private key, installation id | Lists open PRs, plus hard-coded ziina data |
+
+The landing-page **Connect GitHub** button opens `https://github.com/apps/shipsaferauth/installations/new`. That install happens on GitHub. This repo has no callback route that receives the install result or saves a token.
 
 ### 7.1 User GitHub connection (per signed-in user)
 
@@ -302,7 +347,25 @@ GitHub API
   then repositories for each installation
 ```
 
-This path needs a `GitHubConnection` row for the signed-in user. The current app can read that row. No route in this repo writes a new connection or stores a new encrypted token.
+This path needs a `GitHubConnection` row for the signed-in user. The current app can read that row. No route in this repo writes a new connection or stores a new encrypted token. `encryptToken()` exists in `lib/token-encryption.ts`, but nothing calls it.
+
+Repository listing then:
+
+1. Pages through `GET /user/installations`.
+2. Skips a suspended installation.
+3. Pages through that installation's repositories.
+4. De-duplicates by GitHub repository id.
+5. Returns `{ id, name, fullName, private, url, owner }`.
+
+Error mapping:
+
+- no `session.user.id` → 401
+- no connection, expired token, or GitHub identity mismatch → 409 with `GITHUB_CONNECTION_REQUIRED` or `GITHUB_RECONNECT_REQUIRED`
+- GitHub 401 → 409 reconnect
+- GitHub 403 or 429 → the same status
+- anything else → 500
+
+The dashboard does not show those error codes. If the response is not a successful array, `Repositories` only shows "Repositories are unavailable."
 
 ### 7.2 Server GitHub App installation
 
@@ -322,9 +385,9 @@ lib/github.ts  getGitHubClient()
 GitHub API for that one installation
 ```
 
-Pull-request listing still requires a ShipSafer session, then uses this shared installation client. Recent pulls and commits are hard-coded to `muneeb-hk1/ziina` and do not check a session.
+Pull-request listing still requires a ShipSafer session, then uses this shared installation client. The pulls route checks `session.user`, not `session.user.id`. It also does not check that the signed-in user owns the requested `owner/repo`. It asks GitHub for open pull requests, up to 100, and returns GitHub's raw JSON.
 
-The landing page "Connect GitHub" button opens the GitHub App installation URL. That install flow is outside this repo. After install, something still has to save the user's token into `GitHubConnection`.
+Recent pulls and commits are hard-coded to `muneeb-hk1/ziina` and do not check a session. The dashboard does not call those two endpoints.
 
 ---
 
@@ -348,7 +411,11 @@ dashboard Hero
   refresh that list every 15 seconds while the tab is visible
 ```
 
-If repository loading fails, the dashboard shows an unavailable state. If no repository is selected, the pull-request list stays empty.
+On first load, the dashboard selects `repositories[0]`. Changing the select box loads that repository's open pull requests. The PR list refreshes every 15 seconds while the tab is visible, and again when the window regains focus.
+
+If repository loading fails, the dashboard shows an unavailable state. If no repository is selected, the pull-request list stays empty. Metric cards show `—` while loading or after an error.
+
+The dashboard does **not** call `/api/checks/run`, `/api/checks/api`, or the webhook. Opening a pull request in this UI does not start a preview check.
 
 Recent Activity is a placeholder. It does not call an API.
 
@@ -381,11 +448,15 @@ PostgreSQL
 - password-reset fields: token hash, expiry, last request time
 - optional `githubConnection`
 
+`passwordHash` is optional in the schema. Email/password signup always writes a hash. Credentials login refuses a user with no hash.
+
 **`GitHubConnection`**
 
 - one row per user
 - GitHub user id
 - encrypted access token, optional refresh token, expiry times
+
+`encryptedRefreshToken` and `refreshTokenExpiresAt` are stored in the schema, but no current code refreshes a GitHub token.
 
 ### 9.3 Migrations
 
@@ -556,13 +627,19 @@ Returns recent pull requests for `muneeb-hk1/ziina`.
 Returns recent commits for `muneeb-hk1/ziina`.
 
 **`app/api/checks/api/route.ts`**  
-Fetches three fixed API paths on a preview URL and returns pass/fail.
+`POST { previewUrl }`. Fetches three fixed paths on that preview: `/api/health`, `/api/users`, and `/api/products`. Returns status, timing, and `passed: res.ok` for each. No UI currently calls this route.
 
 **`app/api/checks/run/route.ts`**  
-Tries to resolve a preview URL, run page checks, and run API checks. The preview and page-check routes it calls are not present as files.
+`POST { sha }`. Intended orchestrator:
+
+1. `GET http://localhost:3000/api/vercel/preview?sha=...`
+2. `POST http://localhost:3000/api/checks/pages`
+3. `POST http://localhost:3000/api/checks/api`
+
+The preview and page-check routes do not exist. The handler also fetches API check results and then leaves them out of the JSON response. The localhost URLs only make sense while a local server is running. No page currently calls this route.
 
 **`app/api/webhooks/github/route.ts`**  
-Logs GitHub events and returns `{ received: true }`.
+Logs `x-github-event` and, for pull requests, a few PR fields. Returns `{ received: true }`. It does not verify a GitHub webhook secret, does not write to the database, and does not start checks.
 
 ### 11.4 `lib/` — shared helpers
 
@@ -711,6 +788,44 @@ GitHub POST /api/webhooks/github
 
 The event is recorded in server logs. The dashboard, database, and check runner are not updated by this webhook.
 
+### Story E: what a new user can actually do today
+
+```text
+Open /
+  read the marketing page
+  Get started → /signup
+  Connect GitHub → GitHub install page, then nothing returns to ShipSafer
+
+/signup
+  create email/password account
+  or try Google/GitHub sign-in
+
+/login
+  email/password → /dashboard
+  Forgot password → email link → /reset-password
+
+/dashboard
+  see repository cards if a GitHubConnection row already exists
+  pick a repo and see open PRs
+  Recent Activity is empty placeholder
+  no check results, screenshots, or merge gate appear here
+```
+
+If you sign up today and open the dashboard, repository listing usually fails unless a `GitHubConnection` row was inserted some other way. That is expected with the current code.
+
+### Story F: intended check flow that is not finished
+
+```text
+GitHub pull request opened
+  webhook should start work          ← currently only logs
+  find preview URL for the commit    ← /api/vercel/preview missing
+  check pages on that preview        ← /api/checks/pages missing
+  check APIs on that preview         ← /api/checks/api exists, unused by UI
+  save results and hold merge        ← not built
+```
+
+`/api/checks/run` is a stub of that pipeline. It is not connected to the dashboard or the webhook.
+
 ---
 
 ## 13. What is complete, partial, and missing
@@ -749,7 +864,25 @@ The event is recorded in server logs. The dashboard, database, and check runner 
 
 ---
 
-## 14. How to read the code in order
+## 14. How to run the current app
+
+1. Install dependencies with `npm install`.
+2. Set `DATABASE_URL` and the other secrets from section 10 in `.env.local`.
+3. Apply migrations with `npx prisma migrate deploy`.
+4. Generate the client with `npx prisma generate`.
+5. Start the app with `npm run dev`.
+6. Open `http://localhost:3000`.
+
+`npm run build` generates the Prisma client and builds Next.js. It does not create database tables.
+
+Useful tests:
+
+- `node --test tests/password-reset.test.mjs`
+- `node --test tests/github.test.mjs`
+
+---
+
+## 15. How to read the code in order
 
 1. `package.json` — stack and scripts
 2. `app/layout.tsx` and `components/shared/NavbarWrapper.tsx` — every page starts here
@@ -762,3 +895,6 @@ The event is recorded in server logs. The dashboard, database, and check runner 
 9. `lib/github.ts` and `app/api/github/pulls/route.ts` — App-installation GitHub data
 10. `lib/password-reset.ts` and the forgot/reset routes — recovery
 11. `app/api/checks/*` and `app/api/webhooks/github/route.ts` — early check/webhook pieces
+12. Section 13 and stories E–F — what is real today versus what the landing page describes
+
+After reading this file you should be able to follow signup, login, password reset, dashboard repository listing, and the two GitHub clients. You should also be able to see which product promises are still unfinished. You will still need the source files for exact UI markup and every validation branch.

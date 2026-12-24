@@ -57,7 +57,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
           <p role="alert" className="mt-5 text-sm text-[var(--ss-fail)]">This reset link is invalid. Go back to login and request a new link.</p>
         ) : (
           <>
-            <p className="mt-2 text-sm text-[var(--ss-muted)]">Enter and confirm your new ShipSafer password.</p>
+            <p className="mt-2 text-sm text-[var(--ss-muted)]">Enter and confirm your new ShipSafer password to return to release intelligence.</p>
             <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-busy={pending}>
               <div className="space-y-2">
                 <Label htmlFor="new-password">New password</Label>
@@ -68,7 +68,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
                 <Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={72} required placeholder="Re-enter your new password" className="ss-input h-12" />
               </div>
               {error && <p role="alert" className="text-sm text-[var(--ss-fail)]">{error}</p>}
-              <Button type="submit" disabled={pending} className="ss-btn ss-btn-dark h-12 w-full cursor-pointer">{pending ? "Changing password…" : "Change password"}</Button>
+              <Button type="submit" disabled={pending} className="ss-btn ss-btn-dark w-full cursor-pointer">{pending ? "Changing password…" : "Change password"}</Button>
             </form>
           </>
         )}

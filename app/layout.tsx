@@ -16,8 +16,8 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ShipSafer | Production Ready Shipping Software",
-  description: "Catch broken flows, API failures, and regressions before they reach production.",
+  title: "ShipSafer | An AI Release Intelligence Agent",
+  description: "ShipSafer understands software changes, investigates their potential impact, validates application behaviour, and helps developers make safer release decisions.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-icon" }],

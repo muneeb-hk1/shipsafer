@@ -113,14 +113,14 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
               {forgetPassword ? "[ reset access ]" : isLogin ? "[ session start ]" : "[ new workspace ]"}
             </p>
             <h1 className={`ss-display mt-2 text-[#18181b] ${isLogin ? "text-3xl" : "text-[1.7rem] leading-tight"}`}>
-              {forgetPassword ? "Reset your password" : isLogin ? "Log in to review checks" : "Create your workspace"}
+              {forgetPassword ? "Reset your password" : isLogin ? "Log in to review release intelligence" : "Create your workspace"}
             </h1>
             <p className={`mt-1.5 text-sm leading-5 text-[#71717a] ${isLogin ? "" : "[@media(max-height:720px)_and_(max-width:1023px)]:hidden"}`}>
               {forgetPassword
                 ? "Enter your email and we’ll send you a link to choose a new password."
                 : isLogin
-                ? "Sign in to open connected repos, preview checks, and held merges."
-                : "Create an account, connect GitHub, and start checking pull requests."}
+                ? "Sign in to review connected repositories, pull requests, and release intelligence reports."
+                : "Create an account, connect GitHub, and start analysing pull requests before they ship."}
             </p>
           </div>
 
@@ -143,7 +143,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
                 {resetMessage && <p role="status" className="mt-3 text-sm text-[var(--ss-safe)]">{resetMessage}</p>}
                 {resetError && <p role="alert" className="mt-3 text-sm text-[var(--ss-fail)]">{resetError}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button type="submit" disabled={resetPending} className="ss-btn ss-btn-dark h-10 cursor-pointer px-5">{resetPending ? "Sending…" : "Send reset link"}</Button>
+                  <Button type="submit" disabled={resetPending} className="ss-btn ss-btn-dark cursor-pointer">{resetPending ? "Sending…" : "Send reset link"}</Button>
                   <Button
                     type="button"
                     variant="outline"
@@ -152,7 +152,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
                       setResetMessage("");
                       setResetError("");
                     }}
-                    className="ss-btn ss-btn-ghost h-10 cursor-pointer px-5"
+                    className="ss-btn ss-btn-ghost cursor-pointer"
                   >
                     Back to login
                   </Button>
@@ -232,7 +232,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
 
                 <Button
                   type="submit"
-                  className="ss-btn ss-btn-dark h-10 w-full cursor-pointer text-sm"
+                  className="ss-btn ss-btn-dark w-full cursor-pointer"
                 >
                   {isLogin ? "Log in" : "Create account"}
                 </Button>

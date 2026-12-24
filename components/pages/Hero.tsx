@@ -3,95 +3,179 @@ import Logo from "@/components/shared/Logo";
 import HomeLiveFeed from "@/components/pages/HomeLiveFeed";
 import HeroStack from "@/components/pages/HeroStack";
 import RequestLog from "@/components/pages/RequestLog";
+import ReleaseReport from "@/components/pages/ReleaseReport";
 import Reveal from "@/components/pages/Reveal";
 
 const installationUrl = "https://github.com/apps/shipsaferauth/installations/new";
 
+const existingTools = [
+  { title: "GitHub", copy: "Code and collaboration" },
+  { title: "Actions / Jenkins", copy: "CI/CD automation" },
+  { title: "Vercel / AWS", copy: "Deployment" },
+  { title: "Playwright", copy: "Browser testing" },
+  { title: "Monitoring", copy: "Production reliability" },
+];
+
+const openQuestions = [
+  "What could break because of a particular code change?",
+  "Which existing features depend on the modified code?",
+  "Which test scenarios are missing?",
+  "Why did a deployment fail?",
+  "Is a pull request safe enough to merge?",
+  "Did the latest release introduce a regression?",
+];
+
 const workflow = [
   {
-    title: "Connect the repository",
-    copy: "Install ShipSafer on GitHub and choose the projects that should be checked before merge.",
+    title: "Developer opens a pull request",
+    copy: "GitHub receives the proposed code changes.",
     tone: "bg-[#fff4ef]",
-    preview: ["acme/storefront", "acme/api-service", "acme/accounts"],
+    preview: ["PR opened", "Proposed code changes", "GitHub receives the diff"],
   },
   {
-    title: "Open the preview",
-    copy: "Each pull request gets a live preview. ShipSafer runs page, API, and flow checks against that build.",
+    title: "Change analysis",
+    copy: "ShipSafer examines the code diff and related application context.",
     tone: "bg-[#f4f7f4]",
-    preview: ["preview.acme.dev/pr-184", "GET /api/health", "POST /checkout"],
+    preview: ["PR description", "Changed files", "Application architecture"],
   },
   {
-    title: "Read the failing request",
-    copy: "A 200 is not enough. ShipSafer inspects the response body and records the break that would reach users.",
+    title: "Impact analysis",
+    copy: "Identifies potentially affected features, APIs, components and services.",
     tone: "bg-[#f6f4fb]",
-    preview: ["HTTP 200", "address: empty", "merge held"],
+    preview: ["Affected features", "API endpoints", "Dependent services"],
   },
   {
-    title: "Hold the merge",
-    copy: "Failed checks stay visible on the pull request so a broken release does not reach users.",
+    title: "Test generation",
+    copy: "Creates relevant test scenarios for the identified changes.",
     tone: "bg-[#fbf8ef]",
-    preview: ["Checkout flow failed", "API health failed", "Auth redirect passed"],
+    preview: ["Relevant scenarios", "Browser tests", "API tests"],
+  },
+  {
+    title: "Application verification",
+    copy: "Executes tests against the preview deployment.",
+    tone: "bg-[#f4f7fb]",
+    preview: ["Preview deployment", "Browser behaviour", "API behaviour"],
+  },
+  {
+    title: "Release intelligence report",
+    copy: "Provides failure evidence, risk assessment and recommendations.",
+    tone: "bg-[#fff4ef]",
+    preview: ["Failure evidence", "Risk assessment", "Recommendations"],
   },
 ];
 
-const anatomy = [
-  { title: "Page health", copy: "Catch preview pages that error, hang, or fail to load before merge." },
-  { title: "API health", copy: "Check health routes, webhooks, and cached catalog responses on the preview." },
-  { title: "UI flows", copy: "Run checkout, auth, and other user journeys against the pull request preview." },
-  { title: "Visual diffs", copy: "Flag layout drift, covered prices, and broken mobile screens." },
-  { title: "Perf budgets", copy: "Hold merges when a preview waits on unused calls or slow routes." },
-  { title: "Merge gates", copy: "Failed preview checks stay on the pull request so the release can be held." },
+const comparison = [
+  { capability: "Source code management", github: "Yes", cicd: "—", shipsafer: "Integrates" },
+  { capability: "Pull request management", github: "Yes", cicd: "—", shipsafer: "Analyses PRs" },
+  { capability: "Build automation", github: "Through Actions", cicd: "Yes", shipsafer: "Uses existing results" },
+  { capability: "Automated deployment", github: "Through integrations", cicd: "Yes", shipsafer: "Verifies releases" },
+  { capability: "Test execution", github: "Through Actions", cicd: "Yes", shipsafer: "Generates and executes relevant tests" },
+  { capability: "Change impact analysis", github: "Limited, tool-dependent", cicd: "Requires additional tooling", shipsafer: "Core feature" },
+  { capability: "Failure investigation", github: "Requires developer or additional tools", cicd: "Reports failures", shipsafer: "AI-assisted investigation" },
+  { capability: "Release risk assessment", github: "Tool-dependent", cicd: "Based on configured rules", shipsafer: "Evidence-based assessment" },
+  { capability: "Production regression analysis", github: "Through integrations", cicd: "Requires monitoring tools", shipsafer: "Connects changes to regressions" },
 ];
 
-const featuredFindings = [
+const features = [
   {
-    repo: "acme/storefront",
-    category: "UI Flow",
-    title: "Guest checkout skipped address validation",
-    detail: "The preview accepted an empty shipping address and continued to payment.",
+    title: "Change Intelligence",
+    copy: "Reads the PR, diff, and app structure to see what changed.",
   },
   {
-    repo: "acme/api-service",
-    category: "API",
-    title: "Health route stayed 200 while the database was down",
-    detail: "The status endpoint never touched the database, so the outage stayed hidden.",
+    title: "Impact Analysis",
+    copy: "Finds affected features, APIs, and dependent services.",
   },
   {
-    repo: "acme/accounts",
-    category: "Auth",
-    title: "A used recovery link remained valid",
-    detail: "A used recovery link could change the password again after a successful reset.",
+    title: "Autonomous Testing",
+    copy: "Creates and runs relevant browser and API tests.",
   },
+  {
+    title: "Root Cause Analysis",
+    copy: "Uses failures, logs, and the diff to suggest likely causes.",
+  },
+  {
+    title: "Release Risk Intelligence",
+    copy: "Scores risk from tests, dependencies, and past failures.",
+  },
+  {
+    title: "Production Intelligence",
+    copy: "Links production errors to recent releases and regressions.",
+  },
+];
+
+const productivity = [
+  {
+    title: "Reduces manual testing",
+    copy: "Developers spend less time deciding which parts of the application need to be tested after each change.",
+  },
+  {
+    title: "Reduces debugging time",
+    copy: "Instead of receiving only a failed test message, developers receive relevant logs, screenshots, reproduction steps and likely causes.",
+  },
+  {
+    title: "Improves code review",
+    copy: "Reviewers can understand the broader functional impact of a pull request, not just its changed lines of code.",
+  },
+  {
+    title: "Reduces context switching",
+    copy: "ShipSafer can bring findings from GitHub, deployment platforms, testing tools and monitoring systems into a single PR report.",
+  },
+  {
+    title: "Improves AI-generated code reliability",
+    copy: "As developers increasingly use AI coding agents, ShipSafer could independently verify whether generated changes behave as intended and whether they introduce unintended side effects.",
+  },
+  {
+    title: "Builds engineering knowledge",
+    copy: "Over time, ShipSafer could maintain a map of application dependencies, critical user journeys, previous failures and release history, making future investigations more informed.",
+  },
+];
+
+const audiences = [
+  "Software engineers",
+  "QA engineers",
+  "DevOps engineers",
+  "Engineering managers",
+  "Startups without dedicated testing teams",
+  "Development agencies managing multiple applications",
+  "Teams building software using AI coding agents",
 ];
 
 const liveFindings = [
-  { category: "UI Flow", title: "Checkout continues after the shipping quote fails", repo: "acme/storefront", number: "128" },
-  { category: "API", title: "Order webhook retries create duplicate fulfillments", repo: "acme/api-service", number: "214" },
-  { category: "Visual", title: "Sale badge covers the product price on small screens", repo: "acme/storefront", number: "131" },
-  { category: "Auth", title: "Team invite can be accepted from a revoked session", repo: "acme/accounts", number: "87" },
-  { category: "Perf", title: "Dashboard waterfall waits on an unused analytics call", repo: "acme/console", number: "56" },
-  { category: "Page Health", title: "Password reset page errors when the token is missing", repo: "acme/accounts", number: "90" },
-  { category: "Logic", title: "Timezone offset is applied twice to reminder emails", repo: "acme/console", number: "61" },
-  { category: "Security", title: "Preview deploy URL is guessable from the PR number", repo: "acme/preview", number: "19" },
-  { category: "API", title: "Rate-limit headers disappear on the cached catalog route", repo: "acme/api-service", number: "220" },
+  { category: "Passed", title: "Build completed on the preview deployment", repo: "lestow", number: "128", status: "Passed" as const },
+  { category: "Passed", title: "Website publishing continued to work", repo: "lestow", number: "128", status: "Passed" as const },
+  { category: "Passed", title: "Desktop preview rendered as expected", repo: "lestow", number: "128", status: "Passed" as const },
+  { category: "Failed", title: "Mobile preview rendering failed after publishing changes", repo: "lestow", number: "128", status: "Failed" as const },
+  { category: "Failed", title: "Published website navigation failed", repo: "lestow", number: "128", status: "Failed" as const },
+  { category: "Impact", title: "Shared publishing state affected mobile preview", repo: "lestow", number: "128", status: "Review" as const },
 ];
 
 const faqs = [
   {
-    q: "What does ShipSafer check?",
-    a: "Page health, API health, UI flows, visual diffs, performance budgets, and merge gates on the pull request preview.",
+    q: "What is ShipSafer?",
+    a: "ShipSafer is an AI-powered engineering agent that understands software changes, investigates their potential impact, validates application behaviour, and helps developers make safer release decisions.",
   },
   {
-    q: "Do I need to change my GitHub workflow?",
-    a: "Connect the repository, open a pull request, and review the failed checks before merge.",
+    q: "Does ShipSafer replace GitHub or CI/CD?",
+    a: "Rather than replacing GitHub or CI/CD pipelines, ShipSafer works on top of existing development infrastructure to provide an intelligent layer between code and production.",
   },
   {
-    q: "Where do results show up?",
-    a: "The dashboard lists connected repositories and open pull requests. Failed preview checks stay attached to the change.",
+    q: "How is ShipSafer different from GitHub Actions?",
+    a: "GitHub Actions is a general-purpose automation platform capable of running custom build, testing and deployment workflows. ShipSafer's differentiation would not be its ability to execute commands. It would be its ability to decide what to investigate, what needs testing, and how to interpret the results.",
+  },
+  {
+    q: "Where do findings show up?",
+    a: "The agent can then publish its findings directly within the GitHub pull request, allowing developers to review the results without switching platforms.",
   },
 ];
 
-const marqueeItems = ["Page health", "API health", "UI flows", "Visual diffs", "Perf budgets", "Merge gates"];
+const marqueeItems = [
+  "Change Intelligence",
+  "Impact Analysis",
+  "Autonomous Testing",
+  "Root Cause Analysis",
+  "Release Risk Intelligence",
+  "Production Intelligence",
+];
 
 export default function Hero() {
   return (
@@ -99,14 +183,11 @@ export default function Hero() {
       <section className="relative overflow-hidden px-5 pt-28 pb-16 md:pt-32" aria-labelledby="hero-title">
         <div className="mx-auto grid max-w-[1080px] items-center gap-14 lg:grid-cols-[1fr_0.92fr]">
           <div className="max-w-xl">
-            <p className="ss-mono text-[11px] tracking-[0.16em] text-[#a1a1aa] uppercase">Preview checks for GitHub</p>
-            <h1 id="hero-title" className="ss-display mt-4 text-[clamp(2.5rem,4.6vw,3.6rem)] leading-[1.05]">
-              Catch the break
-              <br />
-              before merge
+            <h1 id="hero-title" className="ss-display mt-4 text-[clamp(2.3rem,4.4vw,3.4rem)] leading-[1.08]">
+              ShipSafer — An AI Release Intelligence Agent
             </h1>
-            <p className="mt-5 max-w-md text-[17px] leading-7 text-[#71717a]">
-              ShipSafer checks the live pull request preview and holds the merge when a real break would reach users.
+            <p className="mt-5 max-w-md text-[16px] leading-7 text-[#71717a]">
+              Understands code changes, checks impact, and helps you ship safer.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="ss-btn ss-btn-dark">
@@ -122,10 +203,10 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="overflow-hidden border-y border-[rgba(24,24,27,0.08)] py-4" aria-label="Check types">
+      <section className="overflow-hidden border-y border-[rgba(24,24,27,0.08)] py-4" aria-label="Core capabilities">
         <div className="ss-marquee gap-10 pr-10">
           {[...marqueeItems, ...marqueeItems].map((item, index) => (
-            <span key={`${item}-${index}`} className="ss-mono text-[12px] tracking-[0.14em] text-[#71717a] uppercase">
+            <span key={`${item}-${index}`} className="ss-mono text-[10px] tracking-[0.12em] text-[#71717a] uppercase">
               {item}
             </span>
           ))}
@@ -135,10 +216,10 @@ export default function Hero() {
       <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-10" aria-label="ShipSafer in numbers">
         <div className="mx-auto grid max-w-[1180px] gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { value: "6", label: "Check types" },
-            { value: "Every PR", label: "Preview checks" },
-            { value: "Live", label: "Preview builds" },
-            { value: "Hold", label: "Failed merges" },
+            { value: "6", label: "Core features" },
+            { value: "Every PR", label: "Change analysis" },
+            { value: "Preview", label: "Application verification" },
+            { value: "Evidence", label: "Release risk" },
           ].map((item) => (
             <div key={item.label} className="text-center">
               <p className="ss-display text-4xl">{item.value}</p>
@@ -148,17 +229,57 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="px-5 py-20" id="workflow" aria-labelledby="workflow-title">
+      <section className="px-5 py-20" id="problem" aria-labelledby="problem-title">
         <div className="mx-auto max-w-[1180px]">
           <Reveal>
-            <h2 id="workflow-title" className="ss-display max-w-3xl text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1.02]">
-              Checks that work on the live preview
+            <h2 id="problem-title" className="ss-section-title mt-3 max-w-2xl">
+              The problem ShipSafer solves
             </h2>
             <p className="mt-4 max-w-2xl text-lg leading-8 text-[#71717a]">
-              ShipSafer follows the pull request from install to merge gate, and keeps a failed build off production.
+              Modern developers already have access to powerful development tools. However, developers still need to manually understand what a change can break. ShipSafer aims to automate and simplify this engineering work.
             </p>
           </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 overflow-hidden rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white">
+            <div className="grid md:grid-cols-5">
+              {existingTools.map((item, index) => (
+                <article
+                  key={item.title}
+                  className={`px-5 py-5 ${index < existingTools.length - 1 ? "border-b border-[rgba(24,24,27,0.08)] md:border-r md:border-b-0" : ""}`}
+                >
+                  <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">0{index + 1}</p>
+                  <h3 className="mt-2 text-[15px] font-medium">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#71717a]">{item.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <Reveal>
+            <p className="mt-12 text-lg font-medium">However, developers still need to manually understand:</p>
+          </Reveal>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {openQuestions.map((question, index) => (
+              <Reveal key={question} delay={index * 40}>
+                <article className="flex items-start gap-3 rounded-[16px] border border-[rgba(24,24,27,0.1)] bg-[#fafafa] px-4 py-4">
+                  <span className="ss-mono mt-0.5 text-[11px] text-[#ff4017]">0{index + 1}</span>
+                  <p className="text-sm leading-6">{question}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" id="workflow" aria-labelledby="workflow-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="workflow-title" className="ss-section-title mt-3 max-w-2xl">
+              How ShipSafer works
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-[#71717a]">
+              The agent can then publish its findings directly within the GitHub pull request, allowing developers to review the results without switching platforms.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {workflow.map((item, index) => (
               <Reveal key={item.title} delay={index * 70}>
                 <article className="overflow-hidden rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white">
@@ -172,7 +293,8 @@ export default function Hero() {
                     </div>
                   </div>
                   <div className="px-6 py-6">
-                    <h3 className="text-xl font-medium">{item.title}</h3>
+                    <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">0{index + 1}</p>
+                    <h3 className="mt-2 text-xl font-medium">{item.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.copy}</p>
                   </div>
                 </article>
@@ -182,20 +304,57 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="anatomy-title">
+      <section className="px-5 py-20" id="compare" aria-labelledby="compare-title">
         <div className="mx-auto max-w-[1180px]">
           <Reveal>
-            <h2 id="anatomy-title" className="ss-display text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1.02]">
-              What a preview check covers
+            <h2 id="compare-title" className="ss-section-title mt-3 max-w-3xl">
+              How ShipSafer differs from GitHub and CI/CD
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
+              GitHub and CI/CD run the workflow. ShipSafer decides what to investigate, test, and how to read the results.
+            </p>
+          </Reveal>
+          <Reveal>
+            <div className="ss-table-wrap mt-10">
+              <table className="ss-table">
+                <thead>
+                  <tr>
+                    <th>Capability</th>
+                    <th>GitHub</th>
+                    <th>CI/CD</th>
+                    <th>ShipSafer (proposed)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.map((row) => (
+                    <tr key={row.capability}>
+                      <th scope="row">{row.capability}</th>
+                      <td>{row.github}</td>
+                      <td>{row.cicd}</td>
+                      <td>{row.shipsafer}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" id="features" aria-labelledby="features-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="features-title" className="ss-section-title mt-3">
+              Core features of ShipSafer
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {anatomy.map((item, index) => (
+            {features.map((item, index) => (
               <Reveal key={item.title} delay={index * 40}>
                 <article className="h-full rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white p-6">
                   <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">0{index + 1}</p>
-                  <h3 className="mt-3 text-lg font-medium">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.copy}</p>
+                  <h3 className="mt-3 text-[17px] font-medium text-[#18181b]">{item.title}</h3>
+                  <p className="mt-2 text-[15px] leading-7 text-[#3f3f46]">{item.copy}</p>
                 </article>
               </Reveal>
             ))}
@@ -203,67 +362,35 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="px-5 py-20" id="examples" aria-labelledby="examples-title">
-        <div className="mx-auto grid max-w-[1080px] items-center gap-10 lg:grid-cols-[1fr_0.92fr]">
-          <Reveal>
-            <p className="ss-mono text-[12px] tracking-[0.12em] text-[#a1a1aa] uppercase">preview.acme.dev/pr-184</p>
-            <h2 id="examples-title" className="ss-display mt-3 text-[clamp(1.9rem,3.6vw,2.8rem)] leading-[1.08]">
-              HTTP 200. The checkout body was empty.
-            </h2>
-            <p className="mt-4 max-w-md text-base leading-7 text-[#71717a]">
-              The preview answered, the payload failed, and the merge stayed blocked.
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <RequestLog />
-          </Reveal>
-        </div>
-        <div className="mx-auto mt-16 max-w-[1080px]">
-          <Reveal>
-            <p className="max-w-2xl text-[clamp(1.4rem,3vw,2rem)] leading-snug font-medium">
-              See the break before your users do.
-            </p>
-            <p className="mt-3 max-w-xl text-base text-[#71717a]">
-              Open the pull request, read what failed, and merge only when the preview is safe.
-            </p>
-          </Reveal>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {featuredFindings.map((card, index) => (
-              <Reveal key={card.repo} delay={index * 80}>
-                <article className="ss-review">
-                  <div className="flex items-center justify-between gap-3 px-5 pt-5">
-                    <p className="ss-mono text-[11px] tracking-[0.08em] text-[#a1a1aa] uppercase">{card.repo}</p>
-                    <span className="ss-pill">{card.category}</span>
-                  </div>
-                  <div className="px-5 pt-4">
-                    <h3 className="text-lg font-medium leading-6">{card.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-[#71717a]">{card.detail}</p>
-                  </div>
-                  <div className="mx-5 mt-4 rounded-[12px] bg-[#18181b] px-3 py-3">
-                    <p className="ss-mono text-[11px] text-white/70">preview check · failed · merge held</p>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-[rgba(24,24,27,0.08)] px-5 py-4">
-                    <span className="inline-flex items-center gap-2 text-xs text-[#ff4017]">
-                      <span className="ss-pulse size-1.5 rounded-full bg-[#ff4017]" />
-                      Failed
-                    </span>
-                    <span className="ss-mono text-[11px] tracking-[0.08em] text-[#71717a] uppercase">Review</span>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" id="features" aria-labelledby="live-title">
+      <section className="bg-[#fafafa] px-5 py-20" id="example" aria-labelledby="example-title">
         <div className="mx-auto max-w-[1080px]">
           <Reveal>
-            <h2 id="live-title" className="ss-display text-[clamp(2rem,4vw,3rem)]">
-              Catching breaks in real time
+            <h2 id="example-title" className="ss-section-title">
+              Real-world example using Lestow
+            </h2>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-[#71717a]">
+              A publishing change passed CI, then broke mobile preview. ShipSafer reported the risk before merge.
+            </p>
+          </Reveal>
+          <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+            <Reveal>
+              <ReleaseReport />
+            </Reveal>
+            <Reveal delay={80}>
+              <RequestLog />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="live-title">
+        <div className="mx-auto max-w-[1080px]">
+          <Reveal>
+            <h2 id="live-title" className="ss-section-title">
+              PR #128 findings
             </h2>
             <p className="mt-3 max-w-xl text-[#71717a]">
-              Illustrative findings from preview checks, API health, and release gates.
+              Illustrative report, not an actual Lestow test result.
             </p>
           </Reveal>
           <div className="mt-10">
@@ -272,32 +399,164 @@ export default function Hero() {
         </div>
       </section>
 
-      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="faq-title">
-        <div className="mx-auto max-w-[860px]">
+      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" id="productivity" aria-labelledby="productivity-title">
+        <div className="mx-auto max-w-[1180px]">
           <Reveal>
-            <h2 id="faq-title" className="ss-display text-center text-[clamp(2rem,4vw,3rem)]">
-              Questions, answered.
+            <h2 id="productivity-title" className="ss-section-title mt-3 max-w-3xl">
+              How ShipSafer improves developer productivity
             </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-[#71717a]">
+              Its primary goal is to help engineering teams ship faster without compromising software reliability.
+            </p>
           </Reveal>
-          <div className="mt-8 divide-y divide-[rgba(24,24,27,0.08)] overflow-hidden rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white">
-            {faqs.map((item) => (
-              <details key={item.q} className="px-5 py-4">
-                <summary className="cursor-pointer font-medium">{item.q}</summary>
-                <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.a}</p>
-              </details>
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {productivity.map((item, index) => (
+              <Reveal key={item.title} delay={index * 40}>
+                <article className="h-full rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white p-6">
+                  <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">0{index + 1}</p>
+                  <h3 className="mt-3 text-[17px] font-medium text-[#18181b]">{item.title}</h3>
+                  <p className="mt-2 text-[15px] leading-7 text-[#3f3f46]">{item.copy}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" id="agent" aria-labelledby="agent-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="agent-title" className="ss-section-title mt-3 max-w-2xl">
+              What makes ShipSafer an agent?
+            </h2>
+            <p className="mt-4 max-w-3xl text-lg leading-8 text-[#71717a]">
+              A traditional automation workflow follows predefined instructions. An intelligent agent can examine available information, create an investigation plan, use tools, evaluate results and adjust its approach.
+            </p>
+          </Reveal>
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <Reveal>
+              <article className="h-full rounded-[18px] border border-[rgba(24,24,27,0.1)] bg-white p-6">
+                <p className="ss-mono text-[11px] tracking-[0.12em] text-[#71717a] uppercase">Traditional automation</p>
+                <ol className="mt-5 space-y-3">
+                  {["Receive trigger", "Execute predefined tests", "Return results"].map((step, index) => (
+                    <li key={step} className="flex items-center gap-3 rounded-[12px] bg-[#f4f4f5] px-4 py-3 text-sm">
+                      <span className="ss-mono text-[11px] text-[#71717a]">0{index + 1}</span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+                <p className="ss-mono mt-5 text-[11px] tracking-[0.12em] text-[#71717a] uppercase">Rule-based execution</p>
+              </article>
+            </Reveal>
+            <Reveal delay={80}>
+              <article className="h-full rounded-[18px] border border-[rgba(255,64,23,0.2)] bg-[#fff8f6] p-6">
+                <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">ShipSafer Agent</p>
+                <ol className="mt-5 space-y-3">
+                  {[
+                    "Understand changes",
+                    "Plan investigation",
+                    "Select and execute tools",
+                    "Evaluate evidence",
+                    "Investigate further",
+                    "Recommend actions",
+                  ].map((step, index) => (
+                    <li key={step} className="flex items-center gap-3 rounded-[12px] bg-white px-4 py-3 text-sm">
+                      <span className="ss-mono text-[11px] text-[#ff4017]">0{index + 1}</span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+                <p className="ss-mono mt-5 text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">Context-aware execution</p>
+              </article>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 py-20" id="audience" aria-labelledby="audience-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="audience-title" className="ss-section-title mt-3">
+              Who would use ShipSafer?
+            </h2>
+          </Reveal>
+          <div className="mt-10 grid gap-x-10 gap-y-0 md:grid-cols-2">
+            {audiences.map((item, index) => (
+              <Reveal key={item} delay={index * 40}>
+                <article className="flex items-center gap-4 border-b border-[rgba(24,24,27,0.08)] py-4">
+                  <span className="ss-mono text-[11px] text-[#ff4017]">0{index + 1}</span>
+                  <p className="text-[15px] font-medium text-[#18181b]">{item}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-[rgba(24,24,27,0.08)] px-5 py-20" id="vision" aria-labelledby="vision-title">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal>
+            <h2 id="vision-title" className="ss-section-title mt-3 max-w-2xl">
+              Long-term product vision
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#71717a]">
+              ShipSafer can grow from a PR testing agent into a release intelligence platform. First, it should prove it can find bugs that current workflows miss.
+            </p>
+          </Reveal>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {[
+              { title: "GitHub", copy: "GitHub manages your code." },
+              { title: "CI/CD", copy: "CI/CD automates your workflows." },
+              { title: "ShipSafer", copy: "ShipSafer helps you understand the consequences of shipping a change." },
+            ].map((item, index) => (
+              <Reveal key={item.title} delay={index * 60}>
+                <article className={`h-full rounded-[18px] border p-6 ${item.title === "ShipSafer" ? "border-[rgba(255,64,23,0.2)] bg-[#fff8f6]" : "border-[rgba(24,24,27,0.1)] bg-white"}`}>
+                  <p className="ss-mono text-[11px] tracking-[0.12em] text-[#ff4017] uppercase">Product positioning</p>
+                  <h3 className="mt-3 text-xl font-medium">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#71717a]">{item.copy}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <p className="mt-10 max-w-3xl text-lg leading-8 text-[#3f3f46]">
+              The ultimate vision is not simply to automate software delivery, but to make software delivery more intelligent, reliable and productive.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="border-t border-[rgba(24,24,27,0.08)] px-5 py-20" aria-labelledby="faq-title">
+        <div className="mx-auto grid max-w-[1080px] gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal>
+            <h2 id="faq-title" className="ss-section-title">
+              Questions
+            </h2>
+            <p className="mt-3 max-w-sm text-[15px] leading-7 text-[#71717a]">
+              Short answers about what ShipSafer does and how it works with GitHub and CI/CD.
+            </p>
+          </Reveal>
+          <Reveal delay={60}>
+            <div className="ss-faq">
+              {faqs.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p className="text-sm leading-6 text-[#3f3f46]">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="bg-[#18181b] px-5 py-20 text-white" aria-labelledby="cta-title">
         <Reveal>
           <div className="mx-auto max-w-[1180px]">
-            <h2 id="cta-title" className="ss-display text-[clamp(2.2rem,4.5vw,3.6rem)]">
-              Catch bugs humans miss on the preview
+            <h2 id="cta-title" className="ss-section-title">
+              ShipSafer — An AI Release Intelligence Agent
             </h2>
             <p className="mt-4 max-w-xl text-white/65">
-              Connect GitHub and review preview failures before merge.
+              Rather than replacing GitHub or CI/CD pipelines, ShipSafer works on top of existing development infrastructure to provide an intelligent layer between code and production.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="ss-btn ss-btn-dark">
@@ -316,13 +575,14 @@ export default function Hero() {
           <div>
             <Logo tone="dark" />
             <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
-              Catch broken flows, API failures, and regressions before they reach users.
+              ShipSafer — The intelligence layer between code and production.
             </p>
           </div>
           <div className="flex flex-col gap-3">
             <span className="ss-mono text-[11px] tracking-[0.12em] text-white/45 uppercase">Product</span>
-            <a href="#examples" className="text-sm text-white/75 hover:text-white">Examples</a>
-            <a href="#features" className="text-sm text-white/75 hover:text-white">Checks</a>
+            <a href="#workflow" className="text-sm text-white/75 hover:text-white">How it works</a>
+            <a href="#features" className="text-sm text-white/75 hover:text-white">Features</a>
+            <a href="#example" className="text-sm text-white/75 hover:text-white">Example</a>
             <Link href="/signup" className="text-sm text-white/75 hover:text-white">Sign up</Link>
           </div>
           <div className="flex flex-col gap-3">

@@ -5,27 +5,39 @@ import { useEffect, useState } from "react";
 const steps = [
   {
     id: "01",
-    title: "Pull request opened",
+    title: "Developer opens a pull request",
     shortTitle: "PR opened",
-    log: "gh pr view 184  →  acme/storefront",
+    log: "GitHub receives the proposed code changes",
   },
   {
     id: "02",
-    title: "Preview deployed",
-    shortTitle: "Preview up",
-    log: "preview.acme.dev/pr-184  ready",
+    title: "Change analysis",
+    shortTitle: "Change",
+    log: "Examines the code diff and related application context",
   },
   {
     id: "03",
-    title: "Checks run on the build",
-    shortTitle: "Checks run",
-    log: "POST /checkout  200  address: empty",
+    title: "Impact analysis",
+    shortTitle: "Impact",
+    log: "Identifies affected features, APIs, components and services",
   },
   {
     id: "04",
-    title: "Merge held",
-    shortTitle: "Merge held",
-    log: "gate: fail  ·  3 checks blocked",
+    title: "Test generation",
+    shortTitle: "Tests",
+    log: "Creates relevant test scenarios for the identified changes",
+  },
+  {
+    id: "05",
+    title: "Application verification",
+    shortTitle: "Verify",
+    log: "Executes tests against the preview deployment",
+  },
+  {
+    id: "06",
+    title: "Release intelligence report",
+    shortTitle: "Report",
+    log: "Failure evidence, risk assessment and recommendations",
   },
 ];
 
@@ -46,16 +58,16 @@ export default function AuthFlow() {
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden bg-[#fafafa] px-4 py-3 text-[#18181b] lg:px-8 lg:py-6">
       <div className="hidden lg:block">
-        <p className="ss-mono text-[11px] tracking-[0.14em] text-[#71717a] uppercase">Preview check flow</p>
+        <p className="ss-mono text-[11px] tracking-[0.14em] text-[#71717a] uppercase">How ShipSafer works</p>
         <h2 className="ss-display mt-3 max-w-md text-[clamp(1.5rem,2.4vw,2.2rem)] leading-[1.05]">
-          From pull request to merge gate
+          From pull request to release intelligence
         </h2>
         <p className="mt-2 max-w-md text-sm leading-6 text-[#71717a]">
-          ShipSafer deploys the preview, inspects the response, and holds a failed merge.
+          ShipSafer understands software changes, investigates their potential impact, and helps developers make safer release decisions.
         </p>
       </div>
 
-      <ol className="hidden space-y-2 lg:mt-6 lg:block">
+      <ol className="hidden space-y-2 lg:mt-4 lg:block">
         {steps.map((step, index) => {
           const current = index === active;
           return (
@@ -80,12 +92,12 @@ export default function AuthFlow() {
 
       <div className="lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <p className="ss-mono text-[10px] tracking-[0.14em] text-[#71717a] uppercase">preview check flow</p>
+          <p className="ss-mono text-[10px] tracking-[0.14em] text-[#71717a] uppercase">How ShipSafer works</p>
           <p className="ss-mono text-[10px] tracking-[0.12em] text-[#ff4017] uppercase">
             {currentStep.id} running
           </p>
         </div>
-        <ol className="mt-2 grid grid-cols-4 gap-1.5">
+        <ol className="mt-2 grid grid-cols-3 gap-1.5">
           {steps.map((step, index) => {
             const current = index === active;
             return (
@@ -105,7 +117,7 @@ export default function AuthFlow() {
       </div>
 
       <p className="ss-mono mt-4 hidden text-[11px] tracking-[0.08em] text-[#a1a1aa] uppercase lg:block">
-        illustrative run · pr #184 · merge held
+        illustrative run · pr #128 · high risk
       </p>
     </div>
   );

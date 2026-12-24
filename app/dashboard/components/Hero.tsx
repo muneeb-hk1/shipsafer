@@ -181,8 +181,8 @@ return () => {
 // }, [selectedFullName, repos]);
 
   const metrics = [
-    { label: "Connected Repositories", value: repos.length, icon: FolderGit2, loading: reposLoading, error: reposError, note: "Your GitHub projects" },
-    { label: "Open Pull Requests", value: prs.length, icon: GitPullRequest, loading: pullsLoading, error: pullsError, note: "Awaiting review" },
+    { label: "Connected Repositories", value: repos.length, icon: FolderGit2, loading: reposLoading, error: reposError, note: "GitHub source of truth" },
+    { label: "Open Pull Requests", value: prs.length, icon: GitPullRequest, loading: pullsLoading, error: pullsError, note: "Ready for analysis" },
     { label: "Public Repositories", value: repos.filter((repo) => !repo.private).length, icon: Globe2, loading: reposLoading, error: reposError, note: "Public visibility" },
     { label: "Private Repositories", value: repos.filter((repo) => repo.private).length, icon: LockKeyhole, loading: reposLoading, error: reposError, note: "Restricted access" },
   ];
@@ -190,8 +190,8 @@ return () => {
   return (
     <div className="flex flex-col gap-5 px-5 py-6 md:px-8">
       <div>
-        <h1 className="ss-display text-4xl">Repository Overview</h1>
-        <p className="mt-2 text-sm text-[#71717a]">Your connected projects and pull requests, all in one place.</p>
+        <h1 className="ss-display text-4xl">Release intelligence</h1>
+        <p className="mt-2 text-sm text-[#71717a]">Connected repositories and pull requests, ready for change analysis and safer release decisions.</p>
       </div>
       <div className="grid grid-cols-4 gap-3 max-[1100px]:grid-cols-2">
         {metrics.map(({ label, value, icon: Icon, loading, error, note }) => (

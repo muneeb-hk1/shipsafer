@@ -133,7 +133,7 @@ export default function Sidebar({
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-sm font-medium">{name}</span>
-              <small className="text-[11px] text-[#71717a]">Personal workspace</small>
+              <small className="text-[11px] text-[#71717a]">Release intelligence</small>
             </div>
           </div>
         </div>

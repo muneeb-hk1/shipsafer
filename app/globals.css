@@ -183,15 +183,18 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 2.5rem;
-  padding: 0.55rem 1rem;
-  border-radius: 10px;
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  border-radius: 8px;
   font-family: var(--font-dm-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: 0.625rem;
   font-weight: 400;
   letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   transition: transform 180ms ease, filter 180ms ease, background 180ms ease;
 }
 
@@ -225,6 +228,51 @@
 .ss-card:hover {
   border-color: rgba(24, 24, 27, 0.18);
   transform: translateY(-2px);
+}
+
+.ss-card-highlight {
+  border: 0.8px solid rgba(255, 64, 23, 0.18);
+  background: #fff8f6;
+  box-shadow: 0 10px 24px -18px rgba(255, 64, 23, 0.28);
+}
+
+.ss-faq details {
+  border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+}
+
+.ss-faq details:last-child {
+  border-bottom: 0;
+}
+
+.ss-faq summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  font-weight: 500;
+}
+
+.ss-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ss-faq summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 1.1rem;
+  color: #ff4017;
+}
+
+.ss-faq details[open] summary::after {
+  content: "–";
+}
+
+.ss-faq details p {
+  padding: 0 0 1.05rem;
 }
 
 .ss-hero-panel {
@@ -322,11 +370,18 @@
 
 .ss-log-line {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem 0.75rem;
-  padding: 0.7rem 0;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
   transition: opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1), transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ss-section-title {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.15;
 }
 
 .ss-soft-card {
@@ -421,10 +476,72 @@ html.ss-js .ss-reveal.is-visible {
   font-size: 0.875rem;
 }
 
+#problem,
 #workflow,
-#examples,
-#features {
+#compare,
+#features,
+#example,
+#productivity,
+#agent,
+#audience,
+#vision {
   scroll-margin-top: 88px;
+}
+
+.ss-report {
+  overflow: hidden;
+  border: 0.8px solid rgba(24, 24, 27, 0.1);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px -24px rgba(24, 24, 27, 0.28);
+}
+
+.ss-table-wrap {
+  overflow-x: auto;
+  border: 0.8px solid rgba(24, 24, 27, 0.1);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.ss-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ss-table th,
+.ss-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  vertical-align: top;
+}
+
+.ss-table thead th {
+  background: #fafafa;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+.ss-table tbody th {
+  font-weight: 500;
+  color: #18181b;
+}
+
+.ss-table tbody td:last-child {
+  color: #18181b;
+  font-weight: 500;
+}
+
+.ss-table tbody tr:last-child th,
+.ss-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 @keyframes ss-marquee {

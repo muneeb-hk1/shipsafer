@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 
 const cards = [
-  { kind: "Finding", title: "Checkout skipped address validation", detail: "POST /checkout  200  address: empty" },
-  { kind: "Task", title: "Hold merge on PR #184", detail: "3 checks failed on the preview build" },
-  { kind: "Finding", title: "Health route hid a database outage", detail: "GET /api/health  200  db: connection refused" },
-  { kind: "Notice", title: "Merge stayed blocked", detail: "Preview answered, payload failed" },
-  { kind: "Finding", title: "Used recovery link remained valid", detail: "GET /reset?token=…  200  token: reusable" },
-  { kind: "Task", title: "Review visual drift on mobile", detail: "Sale badge covers the product price" },
+  { kind: "High risk", title: "PR #128 · Update publishing functionality", detail: "5 affected features · 12 tests · 2 failures" },
+  { kind: "Passed", title: "Build and website publishing", detail: "CI/CD deployed the application successfully" },
+  { kind: "Failed", title: "Mobile preview", detail: "Shared publishing state broke mobile rendering" },
+  { kind: "Failed", title: "Published website navigation", detail: "Regression detected after the latest release" },
+  { kind: "Finding", title: "Regression detected", detail: "Mobile preview rendering is affected by publishing changes" },
+  { kind: "Action", title: "Review before merging", detail: "Fix the shared preview state and detected regressions" },
 ];
 
 export default function HeroStack() {
