@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-
 export async function POST(req: Request) {
   try {
     const { name, email, password } = await req.json();
 
     if (
-        typeof name !== "string" ||
-        !name.trim() ||
+      typeof name !== "string" ||
+      !name.trim() ||
       typeof email !== "string" ||
       typeof password !== "string" ||
       !email.trim() ||
@@ -17,7 +16,7 @@ export async function POST(req: Request) {
     ) {
       return NextResponse.json(
         { error: "Name, Valid email and password (min 8 characters) required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -30,7 +29,7 @@ export async function POST(req: Request) {
     if (existingUser) {
       return NextResponse.json(
         { error: "Email already registered" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -49,14 +48,11 @@ export async function POST(req: Request) {
         message: "Signup successful",
         user: { id: user.id, email: user.email },
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Signup error:", error);
 
-    return NextResponse.json(
-      { error: "Signup failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Signup failed" }, { status: 500 });
   }
 }

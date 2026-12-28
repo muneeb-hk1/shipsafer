@@ -6,13 +6,6 @@ ShipSafer is one Next.js application. The landing page, login, dashboard, API ro
 
 The product goal: a developer signs in, connects GitHub, sees repositories and pull requests, and later runs automated checks on a pull-request preview before merge. Accounts, the dashboard, repository listing, pull-request listing, password reset, and a partial check runner exist in code. Several later testing features are still incomplete.
 
-Read this distinction first:
-
-- **What the landing page describes** is the future product: connect a repo, open a preview, run checks, hold the merge.
-- **What the running app does today** is accounts, a dashboard that lists GitHub repositories and open pull requests, password reset, and a few unfinished check/webhook endpoints.
-
-The landing-page findings, request log, and auth-page animation are sample illustrations. They are not live check results.
-
 ---
 
 ## 1. Big picture
@@ -63,7 +56,7 @@ There is no separate backend server. A page is a React file under `app/`. An API
 
 `package.json` scripts:
 
-- `npm run dev` starts Next.js on port 3000.
+- `npm run dev` runs `prisma generate`, then starts Next.js on port 3009.
 - `npm run build` runs `prisma generate`, then `next build`.
 - `npm start` serves the production build.
 - `npm run lint` runs ESLint.
@@ -74,12 +67,10 @@ There is no separate backend server. A page is a React file under `app/`. An API
 
 ## 3. How a request moves
 
-Page requests and API requests do not take the same path.
-
-### Page request
+Every browser visit goes through the root layout first.
 
 ```text
-Browser opens /dashboard
+Browser requests a URL
         │
         ▼
 app/layout.tsx
@@ -89,39 +80,25 @@ app/layout.tsx
   wraps children in AuthSessionProvider
   renders NavbarWrapper
         │
-        ▼
-app/dashboard/page.tsx
-  getServerSession(authOptions)
-  no session → redirect /login
-  session    → MainLayout
-        │
-        ▼
-browser JS later calls /api/github/repositories
+        ├── URL is a page  → app/.../page.tsx
+        └── URL is /api/*  → app/api/.../route.ts
 ```
 
-1. `app/layout.tsx` builds the HTML shell for pages.
+### Page request
+
+1. `app/layout.tsx` builds the HTML shell.
 2. `NavbarWrapper` looks at the current path and chooses a navbar, or hides it.
 3. The matching `page.tsx` renders.
 4. Client components may then call `/api/...` with `fetch`.
 
 ### API request
 
-```text
-Browser or GitHub calls /api/...
-        │
-        ▼
-app/api/.../route.ts
-  GET or POST runs on the server
-  may read the session cookie
-  may query PostgreSQL, call GitHub, or send email
-        │
-        ▼
-JSON response
-```
+1. Next.js matches the folder path under `app/api/` to a `route.ts` file.
+2. The exported `GET` or `POST` function runs on the server.
+3. The handler may read the session, query PostgreSQL, call GitHub, or send email.
+4. It returns JSON. The browser component updates its local React state from that JSON.
 
-API routes do **not** render `app/layout.tsx`, the navbar, or React pages. They only run the matching `route.ts` handler.
-
-There is no `middleware.ts`. Route protection is done inside the page or API handler that needs it. A visitor can open `/login` without a session. A visitor who opens `/dashboard` without a session is redirected. `/api/github/repositories` returns 401 without `session.user.id`.
+There is no `middleware.ts`. Route protection is done inside the page or API handler that needs it.
 
 ---
 
@@ -191,19 +168,11 @@ Client components (`"use client"`) can use browser APIs, React state, and NextAu
 
 The landing findings are sample data. They are not loaded from the database.
 
-`NavbarWrapper` rules:
-
-- `/` uses `HomeNavbar`
-- `/login`, `/signup`, and `/dashboard` hide the shared navbar
-- every other page, including `/reset-password`, uses the fallback `Navbar`
-
-There is no `app/dashboard/layout.tsx`. Dashboard chrome is assembled inside `MainLayout`.
-
 ---
 
 ## 6. Authentication and sessions
 
-ShipSafer uses NextAuth with a JWT session. After login, the browser stores a signed cookie. Later requests send that cookie. Server code reads it with `getServerSession(authOptions)`. Client code reads it with `useSession()`.
+ShipSafer uses NextAuth.js v4 with `session.strategy: "jwt"`. After login, NextAuth stores an encrypted JWT in an HttpOnly session cookie using `AUTH_SECRET`. Later requests send that cookie. Server code reads the session with `getServerSession(authOptions)`. Client code reads the session data exposed by NextAuth with `useSession()`.
 
 ### 6.1 Email/password signup
 
@@ -227,8 +196,6 @@ browser redirects to /login
 ```
 
 Signup creates the account. It does not sign the user in.
-
-Signup checks that name and email are non-empty and that the password is at least 8 characters. It lowercases the email. It does not run a full email-format check. A duplicate email returns 409. Success returns 201 and the browser goes to `/login`.
 
 ### 6.2 Email/password login
 
@@ -262,15 +229,13 @@ browser goes to /dashboard
 
 ### 6.3 Google and GitHub sign-in
 
-The signup page also offers Google and GitHub buttons. Those call `signIn("google")` or `signIn("github")` and send the user through the provider, then back to `/dashboard`. Login with email/password is the credentials path. OAuth buttons appear on the signup screen.
+The signup page also offers Google and GitHub buttons. Those call `signIn("google")` or `signIn("github")` and send the user through the provider, then back to `/dashboard`.
 
 `auth.ts` configures those providers with `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_GITHUB_ID`, and `AUTH_GITHUB_SECRET`.
 
 The JWT callback stores `appUserId` only when the provider is `"credentials"`. A Google or GitHub login can create a NextAuth session and open `/dashboard`, because the dashboard only checks that a session exists. That session does not get `session.user.id`. `/api/github/repositories` then returns 401, because it requires `session.user.id`.
 
 OAuth sign-in also does not create a local `User` row and does not save GitHub tokens into `GitHubConnection`.
-
-This GitHub **sign-in** button is not the same thing as connecting the ShipSafer GitHub App. Signing in with GitHub only creates a NextAuth session. It does not install the app, and it does not write `GitHubConnection`.
 
 ### 6.4 Dashboard protection and logout
 
@@ -306,21 +271,55 @@ clear the reset fields so the link works once
 
 The public forgot-password response is the same for known and unknown emails. If email delivery fails, the stored token is cleared so the user can retry.
 
-On `/reset-password`, the page reads `token` from the query string. The form rejects a token that is not 64 hex characters before it calls the API. The new password must be at least 8 characters and at most 72 bytes. After success, the form removes the token from the address bar. The page also sets `referrer: no-referrer` and `robots: noindex` so the token is less likely to leak.
+---
+
+### 6.6 How NextAuth.js v4, Prisma, and PostgreSQL work together here
+
+These tools have separate responsibilities:
+
+| Tool | Responsibility in this project | Main files |
+| --- | --- | --- |
+| NextAuth.js v4 (`next-auth`) | Runs sign-in/sign-out endpoints, calls the credentials verifier or OAuth provider, and manages the JWT session cookie | `auth.ts`, `app/api/auth/[...nextauth]/route.ts` |
+| Prisma 7 | Gives server code typed database queries such as `prisma.user.findUnique()` and `prisma.user.create()` | `lib/prisma.ts`, `prisma/schema.prisma`, `generated/prisma/` |
+| PostgreSQL | Persists users, password hashes, reset-token metadata, and GitHub connection records; enforces database constraints | Tables defined by `prisma/migrations/` |
+
+The connection is implemented manually in application code. `authOptions` has no NextAuth database adapter, and this project does not install a NextAuth Prisma adapter. NextAuth calls `CredentialsProvider.authorize()`, which uses the shared Prisma client to find the user and bcrypt to verify the password.
+
+`PrismaPg` in `lib/prisma.ts` is a **database driver adapter**: it connects Prisma to PostgreSQL through `pg`. A NextAuth Prisma adapter would instead connect NextAuth's user/account/session persistence operations to Prisma. This project uses the former only.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant N as NextAuth v4 / auth.ts
+    participant P as Prisma Client + PrismaPg / pg
+    participant D as PostgreSQL
+    B->>N: signIn("credentials", email, password)
+    N->>P: authorize(): user.findUnique(normalized email)
+    P->>D: Execute user lookup
+    D-->>N: User record through Prisma
+    Note over N: bcrypt.compare(password, passwordHash)
+    Note over N: On success: jwt callback sets token.appUserId
+    N-->>B: Encrypted JWT session cookie
+    B->>N: Later request with cookie
+    Note over N: Read JWT; session callback exposes session.user.id
+    N-->>B: Session data or protected route response
+```
+
+**Signup and login are separate operations.** `POST /api/signup` is application code that hashes the password and inserts a `User` through Prisma. It returns a safe subset of user fields and redirects the UI to login. NextAuth then handles credentials login against that saved row; it does not create that row during login. A missing user, missing password hash, or incorrect password makes `authorize()` return `null`.
+
+**The session and the database user are separate data.** PostgreSQL stores the durable user record. The browser cookie holds the encrypted JWT, including `appUserId` after credentials login. The JWT callback copies `user.id` into `token.appUserId`; the session callback exposes it as `session.user.id`. `types/next-auth.d.ts` describes those optional fields for TypeScript; the callbacks supply their runtime values. Neither the password nor its hash is returned in the session.
+
+There are no NextAuth `Account`, `Session`, or `VerificationToken` models in `prisma/schema.prisma`. Reading a JWT session does not itself re-query the `User` table in the current callbacks. Database reads happen when application code requests them, such as checking credentials or loading a `GitHubConnection`. Changing a password does not automatically invalidate already issued JWT sessions in this implementation.
+
+**Server checks enforce access.** `SessionProvider` in `app/(auth)/Sessionprovider.tsx` makes session data available to client components through `useSession()`; it does not protect an endpoint. `/dashboard` checks for a session on the server, while `/api/github/repositories` additionally requires `session.user.id` and uses that ID to load the user's saved GitHub connection.
+
+**OAuth persistence is incomplete.** Google and GitHub can authenticate a user with NextAuth, but no adapter or custom callback creates/links a local `User` for those providers. The JWT callback sets `appUserId` only for credentials login, so an OAuth session currently has no `session.user.id`. A GitHub OAuth sign-in also does not create a `GitHubConnection` row. Those gaps explain why OAuth can open the dashboard while the repositories endpoint returns 401.
 
 ---
 
-## 7. GitHub: three different GitHub paths
+## 7. GitHub: two different connections
 
-ShipSafer talks to GitHub in three separate ways. Mixing them up is the most common source of confusion in this repo.
-
-| Path | What the user does | What the code uses | What it does today |
-| --- | --- | --- | --- |
-| GitHub sign-in | Clicks GitHub on `/signup` | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | Creates a NextAuth session only |
-| User GitHub connection | Needs a saved `GitHubConnection` row | User access token | Lists that user's installed repositories |
-| Server GitHub App | Nothing in the UI | `GITHUB_APP_ID`, private key, installation id | Lists open PRs, plus hard-coded ziina data |
-
-The landing-page **Connect GitHub** button opens `https://github.com/apps/shipsaferauth/installations/new`. That install happens on GitHub. This repo has no callback route that receives the install result or saves a token.
+ShipSafer talks to GitHub in two separate ways. Mixing them up is the most common source of confusion in this repo.
 
 ### 7.1 User GitHub connection (per signed-in user)
 
@@ -347,25 +346,7 @@ GitHub API
   then repositories for each installation
 ```
 
-This path needs a `GitHubConnection` row for the signed-in user. The current app can read that row. No route in this repo writes a new connection or stores a new encrypted token. `encryptToken()` exists in `lib/token-encryption.ts`, but nothing calls it.
-
-Repository listing then:
-
-1. Pages through `GET /user/installations`.
-2. Skips a suspended installation.
-3. Pages through that installation's repositories.
-4. De-duplicates by GitHub repository id.
-5. Returns `{ id, name, fullName, private, url, owner }`.
-
-Error mapping:
-
-- no `session.user.id` → 401
-- no connection, expired token, or GitHub identity mismatch → 409 with `GITHUB_CONNECTION_REQUIRED` or `GITHUB_RECONNECT_REQUIRED`
-- GitHub 401 → 409 reconnect
-- GitHub 403 or 429 → the same status
-- anything else → 500
-
-The dashboard does not show those error codes. If the response is not a successful array, `Repositories` only shows "Repositories are unavailable."
+This path needs a `GitHubConnection` row for the signed-in user. The current app can read that row. No route in this repo writes a new connection or stores a new encrypted token.
 
 ### 7.2 Server GitHub App installation
 
@@ -385,9 +366,9 @@ lib/github.ts  getGitHubClient()
 GitHub API for that one installation
 ```
 
-Pull-request listing still requires a ShipSafer session, then uses this shared installation client. The pulls route checks `session.user`, not `session.user.id`. It also does not check that the signed-in user owns the requested `owner/repo`. It asks GitHub for open pull requests, up to 100, and returns GitHub's raw JSON.
+Pull-request listing still requires a ShipSafer session, then uses this shared installation client. Recent pulls and commits are hard-coded to `muneeb-hk1/ziina` and do not check a session.
 
-Recent pulls and commits are hard-coded to `muneeb-hk1/ziina` and do not check a session. The dashboard does not call those two endpoints.
+The landing page "Connect GitHub" button opens the GitHub App installation URL. That install flow is outside this repo. After install, something still has to save the user's token into `GitHubConnection`.
 
 ---
 
@@ -411,11 +392,7 @@ dashboard Hero
   refresh that list every 15 seconds while the tab is visible
 ```
 
-On first load, the dashboard selects `repositories[0]`. Changing the select box loads that repository's open pull requests. The PR list refreshes every 15 seconds while the tab is visible, and again when the window regains focus.
-
-If repository loading fails, the dashboard shows an unavailable state. If no repository is selected, the pull-request list stays empty. Metric cards show `—` while loading or after an error.
-
-The dashboard does **not** call `/api/checks/run`, `/api/checks/api`, or the webhook. Opening a pull request in this UI does not start a preview check.
+If repository loading fails, the dashboard shows an unavailable state. If no repository is selected, the pull-request list stays empty.
 
 Recent Activity is a placeholder. It does not call an API.
 
@@ -448,15 +425,11 @@ PostgreSQL
 - password-reset fields: token hash, expiry, last request time
 - optional `githubConnection`
 
-`passwordHash` is optional in the schema. Email/password signup always writes a hash. Credentials login refuses a user with no hash.
-
 **`GitHubConnection`**
 
 - one row per user
 - GitHub user id
 - encrypted access token, optional refresh token, expiry times
-
-`encryptedRefreshToken` and `refreshTokenExpiresAt` are stored in the schema, but no current code refreshes a GitHub token.
 
 ### 9.3 Migrations
 
@@ -469,12 +442,28 @@ PostgreSQL
 
 ---
 
+### 9.4 From schema to a running database connection
+
+The schema, generated client, migrations, and live database have different jobs:
+
+1. **Describe the data:** `prisma/schema.prisma` declares the PostgreSQL provider, the `User` and `GitHubConnection` models, and the generated-client output directory.
+2. **Generate the query API:** `npx prisma generate` reads that schema and creates the TypeScript client in `generated/prisma/`. Both the development and build scripts run this command. Generating the client does not create tables or apply migrations.
+3. **Apply database changes:** migrations under `prisma/migrations/` contain the SQL history. For intentional schema changes in development, `npx prisma migrate dev --name <change_name>` creates/applies a migration. For deployment, `npx prisma migrate deploy` applies committed pending migrations. These commands use `prisma.config.ts`, which loads environment variables through `dotenv/config` and supplies `DATABASE_URL` to the CLI. These are workflow instructions, not commands run by the app at startup.
+4. **Connect at runtime:** server code imports `prisma` from `lib/prisma.ts`. That module constructs the generated `PrismaClient` with `new PrismaPg({ connectionString: process.env.DATABASE_URL! })`. Queries travel through Prisma, the PostgreSQL adapter, and the `pg` driver to the configured database. Next.js supplies environment variables to the running app.
+5. **Reuse the client:** outside production, the module caches the client on `globalThis` so development hot reloads can reuse it and its connection pool. In production, imports share the module's exported instance within that process; separate application processes have their own clients.
+
+For example, signup's `prisma.user.create({ data: ... })` inserts a persistent PostgreSQL row, while login's `prisma.user.findUnique({ where: { email } })` reads it. PostgreSQL enforces the unique email constraint. `GitHubConnection.userId` is unique and references `User.id`, giving each user at most one connection; its foreign key uses cascading deletion when the user is deleted.
+
+The browser calls the application's HTTP endpoints. Database credentials and Prisma queries stay on the server. `DATABASE_URL` selects the PostgreSQL database; `AUTH_SECRET` protects NextAuth JWTs. They serve separate purposes and both are needed for credentials authentication to work end to end.
+
+---
+
 ## 10. Environment variables
 
 | Variable | Used by | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Prisma, `lib/prisma.ts` | PostgreSQL connection |
-| `AUTH_SECRET` | NextAuth | Signs the session cookie |
+| `AUTH_SECRET` | NextAuth | Protects the encrypted JWT session cookie |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google provider | Google sign-in |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | GitHub OAuth provider | GitHub sign-in |
 | `GITHUB_APP_ID` | `lib/github.ts` | GitHub App id |
@@ -627,19 +616,13 @@ Returns recent pull requests for `muneeb-hk1/ziina`.
 Returns recent commits for `muneeb-hk1/ziina`.
 
 **`app/api/checks/api/route.ts`**  
-`POST { previewUrl }`. Fetches three fixed paths on that preview: `/api/health`, `/api/users`, and `/api/products`. Returns status, timing, and `passed: res.ok` for each. No UI currently calls this route.
+Fetches three fixed API paths on a preview URL and returns pass/fail.
 
 **`app/api/checks/run/route.ts`**  
-`POST { sha }`. Intended orchestrator:
-
-1. `GET http://localhost:3000/api/vercel/preview?sha=...`
-2. `POST http://localhost:3000/api/checks/pages`
-3. `POST http://localhost:3000/api/checks/api`
-
-The preview and page-check routes do not exist. The handler also fetches API check results and then leaves them out of the JSON response. The localhost URLs only make sense while a local server is running. No page currently calls this route.
+Tries to resolve a preview URL, run page checks, and run API checks. The preview and page-check routes it calls are not present as files.
 
 **`app/api/webhooks/github/route.ts`**  
-Logs `x-github-event` and, for pull requests, a few PR fields. Returns `{ received: true }`. It does not verify a GitHub webhook secret, does not write to the database, and does not start checks.
+Logs GitHub events and returns `{ received: true }`.
 
 ### 11.4 `lib/` — shared helpers
 
@@ -788,44 +771,6 @@ GitHub POST /api/webhooks/github
 
 The event is recorded in server logs. The dashboard, database, and check runner are not updated by this webhook.
 
-### Story E: what a new user can actually do today
-
-```text
-Open /
-  read the marketing page
-  Get started → /signup
-  Connect GitHub → GitHub install page, then nothing returns to ShipSafer
-
-/signup
-  create email/password account
-  or try Google/GitHub sign-in
-
-/login
-  email/password → /dashboard
-  Forgot password → email link → /reset-password
-
-/dashboard
-  see repository cards if a GitHubConnection row already exists
-  pick a repo and see open PRs
-  Recent Activity is empty placeholder
-  no check results, screenshots, or merge gate appear here
-```
-
-If you sign up today and open the dashboard, repository listing usually fails unless a `GitHubConnection` row was inserted some other way. That is expected with the current code.
-
-### Story F: intended check flow that is not finished
-
-```text
-GitHub pull request opened
-  webhook should start work          ← currently only logs
-  find preview URL for the commit    ← /api/vercel/preview missing
-  check pages on that preview        ← /api/checks/pages missing
-  check APIs on that preview         ← /api/checks/api exists, unused by UI
-  save results and hold merge        ← not built
-```
-
-`/api/checks/run` is a stub of that pipeline. It is not connected to the dashboard or the webhook.
-
 ---
 
 ## 13. What is complete, partial, and missing
@@ -864,25 +809,7 @@ GitHub pull request opened
 
 ---
 
-## 14. How to run the current app
-
-1. Install dependencies with `npm install`.
-2. Set `DATABASE_URL` and the other secrets from section 10 in `.env.local`.
-3. Apply migrations with `npx prisma migrate deploy`.
-4. Generate the client with `npx prisma generate`.
-5. Start the app with `npm run dev`.
-6. Open `http://localhost:3000`.
-
-`npm run build` generates the Prisma client and builds Next.js. It does not create database tables.
-
-Useful tests:
-
-- `node --test tests/password-reset.test.mjs`
-- `node --test tests/github.test.mjs`
-
----
-
-## 15. How to read the code in order
+## 14. How to read the code in order
 
 1. `package.json` — stack and scripts
 2. `app/layout.tsx` and `components/shared/NavbarWrapper.tsx` — every page starts here
@@ -895,6 +822,3 @@ Useful tests:
 9. `lib/github.ts` and `app/api/github/pulls/route.ts` — App-installation GitHub data
 10. `lib/password-reset.ts` and the forgot/reset routes — recovery
 11. `app/api/checks/*` and `app/api/webhooks/github/route.ts` — early check/webhook pieces
-12. Section 13 and stories E–F — what is real today versus what the landing page describes
-
-After reading this file you should be able to follow signup, login, password reset, dashboard repository listing, and the two GitHub clients. You should also be able to see which product promises are still unfinished. You will still need the source files for exact UI markup and every validation branch.
