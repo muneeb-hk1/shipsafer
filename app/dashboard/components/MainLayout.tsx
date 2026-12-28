@@ -25,30 +25,30 @@ export default function MainLayout() {
 
     return (
         <div className="ss-dash min-h-dvh text-[14px] text-[#18181b]">
-          <div className="mx-auto flex min-h-dvh w-full max-w-[1840px] overflow-clip">
-            <Sidebar
-                open={sidebarOpen}
-                onClose={() => setOpenSidebar(false)}
-                activeView={activeView}
-                onViewChange={setActiveView}
-            />
-
-            <div className="ml-60 flex min-w-0 flex-1 flex-col max-[768px]:ml-0">
-                <Navbar
-                    sidebarOpen={sidebarOpen}
-                    onMenuClick={() => setOpenSidebar(true)}
+            <div className="mx-auto flex min-h-dvh w-full max-w-[1840px] overflow-clip">
+                <Sidebar
+                    open={sidebarOpen}
+                    onClose={() => setOpenSidebar(false)}
                     activeView={activeView}
+                    onViewChange={setActiveView}
                 />
 
-                <main className="min-w-0 flex-1">
-                    {activeView === "dashboard" && <Hero />}
+                <div className="ml-60 flex min-w-0 flex-1 flex-col max-[768px]:ml-0">
+                    <Navbar
+                        sidebarOpen={sidebarOpen}
+                        onMenuClick={() => setOpenSidebar(true)}
+                        activeView={activeView}
+                    />
 
-                    {activeView === "recent-activity" && (
-                        <RecentActivity />
-                    )}
-                </main>
+                    <main className="min-w-0 flex-1">
+                        {activeView === "dashboard" && <Hero />}
+
+                        {activeView === "recent-activity" && (
+                            <RecentActivity />
+                        )}
+                    </main>
+                </div>
             </div>
-          </div>
         </div>
     );
 }

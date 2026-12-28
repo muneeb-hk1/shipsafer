@@ -61,6 +61,7 @@ export async function GET() {
           private: repo.private,
           url: repo.html_url,
           owner: repo.owner?.login,
+
         });
       }
     }
@@ -79,9 +80,9 @@ export async function GET() {
 
     const upstreamStatus =
       typeof error === "object" &&
-      error !== null &&
-      "status" in error &&
-      typeof error.status === "number"
+        error !== null &&
+        "status" in error &&
+        typeof error.status === "number"
         ? error.status
         : undefined;
 
