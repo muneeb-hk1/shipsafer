@@ -8,7 +8,7 @@
     "unrs-resolver@1.12.2": true
   },
   "scripts": {
-    "dev": "prisma generate && next dev --port 3009",
+    "dev": "prisma generate && next dev --port 3000",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint"
