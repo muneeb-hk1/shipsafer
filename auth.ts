@@ -19,7 +19,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email.trim().toLowerCase()}
+          where: { email: credentials.email.trim().toLowerCase() }
         });
 
         if (!user || !user.passwordHash) {
@@ -47,30 +47,30 @@ export const authOptions: NextAuthOptions = {
       clientSecret: process.env.AUTH_GITHUB_SECRET!,
     })
   ],
-  session:{
-    strategy:"jwt",
+  session: {
+    strategy: "jwt",
   },
   callbacks: {
-  async jwt({ token, user, account }) {
-    if (user) {
-      delete token.appUserId;
+    async jwt({ token, user, account }) {
+      if (user) {
+        delete token.appUserId;
 
-      if (account?.provider === "credentials") {
-        token.appUserId = user.id;
+        if (account?.provider === "credentials") {  
+          token.appUserId = user.id;
+        }
       }
-    }
 
-    return token;
+      return token;
+    },
+
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.appUserId;
+      }
+
+      return session;
+    },
   },
-
-  async session({ session, token }) {
-    if (session.user) {
-      session.user.id = token.appUserId;
-    }
-
-    return session;
-  },
-},
 
   secret: process.env.AUTH_SECRET,
 };
