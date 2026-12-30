@@ -43,5 +43,6 @@ next-env.d.ts
 /generated/prisma
 
 /SHIPSAFER-FEATURES.md
+/ARCHITECHTURE.md
 /auth.md
 /ARCHITECTURE.md
