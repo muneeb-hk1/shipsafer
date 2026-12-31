@@ -17,10 +17,11 @@ export default function Navbar({ onMenuClick, sidebarOpen, activeView }: NavbarP
         <button type="button" aria-label="Open sidebar" aria-controls="dashboard-sidebar" aria-expanded={sidebarOpen} onClick={onMenuClick} className="hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-[#f4f4f5] max-[768px]:inline-flex">
           <PanelLeft size={18} />
         </button>
-        <span>{activeView === "dashboard" ? "Dashboard" : "Recent Activity"}</span>
+        {/* <span>{activeView === "dashboard" ? "Dashboard" : "Recent Activity"}</span> */}
+        <span className="max-w-60 truncate text-sm text-[#71717a] max-[768px]:hidden">Hi{session?.user?.name ? `, ${session.user.name}` : ""}</span>
+
       </div>
       <div className="flex min-w-0 items-center gap-4">
-        <span className="max-w-60 truncate text-sm text-[#71717a] max-[768px]:hidden">Welcome{session?.user?.name ? `, ${session.user.name}` : ""}</span>
         <span className="inline-flex items-center gap-2 rounded-full bg-[#fff1ed] px-3 py-2 text-xs font-medium whitespace-nowrap">
           <ShieldCheck size={14} className="text-[#ff4017]" />
           Release intelligence

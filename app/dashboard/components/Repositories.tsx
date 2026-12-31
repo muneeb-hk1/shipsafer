@@ -1,6 +1,7 @@
 "use client";
-
 import { FolderGit2, Globe2, LockKeyhole } from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
+const installationUrl = "https://github.com/apps/shipsaferauth/installations/new";
 
 export type Repository = {
   id: number;
@@ -18,7 +19,8 @@ export default function Repositories({ repos, loading, error }: RepositoriesProp
     <section className="ss-card min-w-0 p-5" aria-busy={loading}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-lg font-medium">Connected Repositories</h2>
-        <span className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-xs text-[#ff4017]">GitHub</span>
+        <a href={installationUrl} className="flex items-center gap-1 px-3 rounded-full bg-[#fff1ed] px-2.5 py-1 text-xs text-[#ff4017]">Add Repository <ArrowDownToLine className="size-3" /></a>
+
       </div>
       {loading ? (
         <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[24px] bg-[#f4f4f5] px-3 py-6 text-center text-sm text-[#71717a]" role="status">Loading repositories…</div>
@@ -42,9 +44,13 @@ export default function Repositories({ repos, loading, error }: RepositoriesProp
                 <span className="grid size-8 place-items-center rounded-full bg-[#18181b] text-white">
                   <FolderGit2 size={16} strokeWidth={1.6} />
                 </span>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] ${repo.private ? "bg-white text-[#18181b]" : "bg-[#fff1ed] text-[#ff4017]"}`}>
-                  {repo.private ? "Private" : "Public"}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] ${repo.private ? "bg-white text-[#18181b]" : "bg-[#fff1ed] text-[#ff4017]"}`}>
+                    {repo.private ? "Private" : "Public"}
+                  </span>
+                  <a href={installationUrl} target="_blank" rel="noopener noreferrer" className="rounded-full px-2.5 py-1 text-[12px] text-white bg-black/30 hover:text-white cursor-pointer">Remove</a>
+                </div>
+
               </div>
               <h3 className="text-sm font-medium break-words">{repo.name}</h3>
               <p className="mt-1 text-xs text-[#71717a] break-words">{repo.fullName}</p>
