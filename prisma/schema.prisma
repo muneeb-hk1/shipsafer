@@ -19,6 +19,7 @@ model User {
   passwordResetRequestedAt DateTime?
 
   githubConnection GitHubConnection?
+  removedGitHubRepositoryIds String[] @default([])
 }
 
 model GitHubConnection {
