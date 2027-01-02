@@ -1,6 +1,6 @@
-import {getServerSession} from "next-auth/next";
-import {authOptions} from "@/auth"
-import { getGitHubClient } from "@/lib/github";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/auth"
+import { getGitHubClientForUser } from "@/lib/github-user";
 
 
 
@@ -9,12 +9,12 @@ export async function GET(request: Request) {
 
     const session = await getServerSession(authOptions);
 
-if (!session?.user) {
-  return Response.json(
-    { error: "Unauthorized" },
-    { status: 401 }
-  );
-}
+    if (!session?.user?.id) {
+      return Response.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
 
     const { searchParams } = new URL(request.url);
 
@@ -30,7 +30,7 @@ if (!session?.user) {
     }
 
     // 2. Get GitHub client
-    const octokit = await getGitHubClient();
+    const octokit = await getGitHubClientForUser(session.user.id);
 
     // 3. Fetch repository pull requests
     const { data } = await octokit.request(

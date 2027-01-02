@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   FolderGit2,
@@ -9,11 +9,13 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import Repositories, { type Repository } from "./Repositories";
+import PushedBranches from "./PushedBranches";
 
 type PullRequest = {
   id: number;
   number: number;
   title: string;
+  html_url: string;
   head: { ref: string };
   base: { ref: string };
 };
@@ -21,61 +23,155 @@ type PullRequest = {
 export default function Hero() {
   const [prs, setPrs] = useState<PullRequest[]>([]);
   const [repos, setRepos] = useState<Repository[]>([]);
-  const [pullsLoading, setPullsLoading] = useState(true);
+  const [pullsLoading, setPullsLoading] = useState(false);
   const [reposLoading, setReposLoading] = useState(true);
   const [pullsError, setPullsError] = useState(false);
-  const [reposError, setReposError] = useState(false);
+  const [reposError, setReposError] = useState<string | null>(null);
+  const [repositoryRefresh, setRepositoryRefresh] = useState(0);
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null);
-  // const [selectedFullName, setSelectedFullName] = useState("");
+  const removedRepositoryIds = useRef(new Set<number>());
+  const [openPrStatus, setOpenPrStatus] = useState<Record<number, boolean | null>>({});
+  const [pullRefresh, setPullRefresh] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    async function load<T>(
-      url: string,
-      setData: (data: T[]) => void,
-      setError: (error: boolean) => void,
-      setLoading: (loading: boolean) => void,
-    ) {
+    let inFlight = false;
+
+    async function refreshStatuses() {
+      if (inFlight || document.visibilityState !== "visible") return;
+
+      inFlight = true;
+
       try {
-        const response = await fetch(url, { signal: controller.signal });
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data))
-          throw new Error("Unable to load GitHub data");
-        if (controller.signal.aborted) return;
-        setData(data);
-      } catch {
-        if (!controller.signal.aborted) setError(true);
+        const entries = await Promise.all(
+          repos.map(async (repo) => {
+            try {
+              const query = new URLSearchParams({
+                owner: repo.owner,
+                repo: repo.name,
+              });
+
+              const response = await fetch(`/api/github/pulls?${query}`, {
+                signal: controller.signal,
+                cache: "no-store",
+              });
+
+              if (!response.ok) throw new Error("Could not load PRs");
+
+              const data = await response.json();
+
+              if (!Array.isArray(data)) throw new Error("Invalid response");
+
+              return [repo.id, data.length > 0] as const;
+            } catch {
+              return [repo.id, null] as const;
+            }
+          }),
+        );
+
+        if (!controller.signal.aborted) {
+          setOpenPrStatus(Object.fromEntries(entries));
+        }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        inFlight = false;
       }
     }
-    // void load<PullRequest>("/api/github/pulls", setPrs, setPullsError, setPullsLoading);
-    void load<Repository>(
-      "/api/github/repositories",
-      (repositories) => {
+    void refreshStatuses();
+
+    const timer = window.setInterval(refreshStatuses, 15_000);
+    window.addEventListener("focus", refreshStatuses);
+    document.addEventListener("visibilitychange", refreshStatuses);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshStatuses);
+      document.removeEventListener("visibilitychange", refreshStatuses);
+    };
+  }, [repos, pullRefresh]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let inFlight = false;
+    async function loadRepositories() {
+      if (inFlight) return;
+      inFlight = true;
+      setReposLoading(true);
+      try {
+        const response = await fetch("/api/github/repositories", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data)) {
+          throw new Error(
+            typeof data?.error === "string" ? data.error : "REPOSITORIES_UNAVAILABLE",
+          );
+        }
+        if (controller.signal.aborted) return;
+        // A request started before a removal may still include that repository.
+        const repositories: Repository[] = data.filter(
+          (repo: Repository) => !removedRepositoryIds.current.has(repo.id),
+        );
         setRepos(repositories);
-        setSelectedRepo(repositories[0] ?? null);
-      },
-      setReposError,
-      setReposLoading,
-    );
-    return () => controller.abort();
-  }, []);
+        setReposError(null);
+        if (repositories.length === 0) {
+          setPrs([]);
+          setPullsLoading(false);
+          setPullsError(false);
+        }
+        setSelectedRepo((current) => {
+          const matching = repositories.find((repo) => repo.id === current?.id);
+          // Keep the same selection object so a focus refresh doesn't restart PR loading.
+          if (matching && current?.owner === matching.owner && current.name === matching.name) {
+            return current;
+          }
+          return matching ?? repositories[0] ?? null;
+        });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setReposError(error instanceof Error ? error.message : "REPOSITORIES_UNAVAILABLE");
+          setRepos([]);
+          setSelectedRepo(null);
+          setPrs([]);
+          setPullsLoading(false);
+          setPullsError(false);
+        }
+      } finally {
+        inFlight = false;
+        if (!controller.signal.aborted) setReposLoading(false);
+      }
+    }
+    const refresh = () => {
+      if (document.visibilityState === "visible") void loadRepositories();
+    };
+    void loadRepositories();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [repositoryRefresh]);
 
   useEffect(() => {
     if (!selectedRepo) {
-      setPrs([]);
-      setPullsLoading(false);
-      setPullsError(false);
       return;
     }
 
     const controller = new AbortController();
+    let inFlight = false;
+    let initialLoad = true;
 
     async function loadPullRequests(repository: Repository) {
-      setPrs([]);
-      setPullsLoading(true);
-      setPullsError(false);
+      if (inFlight) return;
+      inFlight = true;
+      if (initialLoad) {
+        setPrs([]);
+        setPullsLoading(true);
+        setPullsError(false);
+      }
 
       try {
         const query = new URLSearchParams({
@@ -85,6 +181,7 @@ export default function Hero() {
 
         const response = await fetch(`/api/github/pulls?${query.toString()}`, {
           signal: controller.signal,
+          cache: "no-store",
         });
 
         if (!response.ok) {
@@ -99,12 +196,15 @@ export default function Hero() {
 
         if (!controller.signal.aborted) {
           setPrs(data);
+          setPullsError(false);
         }
       } catch {
         if (!controller.signal.aborted) {
           setPullsError(true);
         }
       } finally {
+        inFlight = false;
+        initialLoad = false;
         if (!controller.signal.aborted) {
           setPullsLoading(false);
         }
@@ -123,10 +223,12 @@ export default function Hero() {
 
     const timer = window.setInterval(refresh, 15_000);
     window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
 
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       controller.abort();
     };
   }, [selectedRepo]);
@@ -225,6 +327,30 @@ export default function Hero() {
     },
   ];
 
+  async function handleRemoveRepository(repositoryId: number) {
+    const response = await fetch("/api/github/repositories", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repositoryId }),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      throw new Error(typeof data?.error === "string" ? data.error : "Could not remove repository. Please try again.");
+    }
+
+    removedRepositoryIds.current.add(repositoryId);
+    const remainingRepos = repos.filter((repo) => repo.id !== repositoryId);
+
+    setRepos((current) => current.filter((repo) => repo.id !== repositoryId));
+
+    if (selectedRepo?.id === repositoryId) {
+      setSelectedRepo(remainingRepos[0] ?? null);
+      setPrs([]);
+      setPullsError(false);
+      setPullsLoading(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-5 px-5 py-6 md:px-8">
       <div>
@@ -267,13 +393,18 @@ export default function Hero() {
           id="repository"
           value={selectedRepo?.id ?? ""}
           className="h-11 min-w-[240px] cursor-pointer rounded-[10px] border border-[rgba(24,24,27,0.1)] bg-[#f4f4f5] px-4 text-sm"
-          disabled={reposLoading || reposError || repos.length === 0}
+          disabled={reposLoading || Boolean(reposError) || repos.length === 0}
           onChange={(event) => {
             const repository = repos.find(
               (repo) => String(repo.id) === event.target.value,
             );
 
             setSelectedRepo(repository ?? null);
+            if (!repository) {
+              setPrs([]);
+              setPullsLoading(false);
+              setPullsError(false);
+            }
           }}
         >
           <option value="">Choose a repository</option>
@@ -284,12 +415,40 @@ export default function Hero() {
           ))}
         </select>
       </div>
-      <Repositories repos={repos} loading={reposLoading} error={reposError} />
-      <section className="ss-card min-w-0 p-5" aria-busy={pullsLoading}>
+      <div className="flex flex-col gap-5 max-[700px]:gap-6 ">
+        <Repositories
+          repos={repos}
+          loading={reposLoading}
+          error={reposError}
+          onRetry={() => setRepositoryRefresh((value) => value + 1)}
+          onRemove={handleRemoveRepository}
+          openPrStatus={openPrStatus}
+          onOpenPullRequests={(repository) => {
+            setPrs([]);
+            setPullsLoading(true);
+            setPullsError(false);
+            setSelectedRepo({ ...repository });
+            document.getElementById("open-pull-requests")?.scrollIntoView({
+              behavior: "instant",
+              block: "start",
+            });
+          }}
+        />
+        <PushedBranches repos={repos} onCreated={(repository) => {
+          setPrs([]);
+          setPullsLoading(true);
+          setPullsError(false);
+          setSelectedRepo({ ...repository });
+          setOpenPrStatus((current) => ({ ...current, [repository.id]: true }));
+          setPullRefresh((value) => value + 1);
+          document.getElementById("open-pull-requests")?.scrollIntoView({ behavior: "instant", block: "start" });
+        }} />
+      </div>
+      <section id="open-pull-requests" className="ss-card min-w-0 scroll-mt-6 p-5" aria-busy={pullsLoading}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-medium">Open Pull Requests</h2>
           <span className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-xs text-[#ff4017]">
-            Live
+            Status
           </span>
         </div>
         {pullsLoading ? (
@@ -318,8 +477,19 @@ export default function Hero() {
             <GitPullRequest size={24} />
             <h3 className="text-sm font-medium">No open pull requests</h3>
             <p className="max-w-sm text-sm text-[#71717a]">
-              Open pull requests will appear here.
+              {selectedRepo
+                ? `GitHub reports no open pull requests for ${selectedRepo.fullName}. Pushing a branch alone does not create a pull request.`
+                : "Choose a repository to view its open pull requests."}
             </p>
+            {selectedRepo && (
+              <button
+                type="button"
+                onClick={() => document.getElementById("pushed-branches")?.scrollIntoView({ behavior: "instant", block: "start" })}
+                className="mt-1 cursor-pointer text-sm text-[#ff4017] underline"
+              >
+                Create a PR from a pushed branch above
+              </button>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -342,9 +512,11 @@ export default function Hero() {
                     <span>{pr.base.ref}</span>
                   </p>
                 </div>
-                <span className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-[11px] text-[#ff4017]">
-                  Open
-                </span>
+                <a href={pr.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer" className="rounded-full bg-[#fff1ed] px-2.5 py-1 text-[11px] text-[#ff4017] cursor-pointer">
+                  Review &amp; merge on GitHub
+                </a>
               </article>
             ))}
           </div>

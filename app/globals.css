@@ -230,6 +230,22 @@
   transform: translateY(-2px);
 }
 
+/* Keep the dashboard static, including sidebar and shared UI components. */
+.ss-dsh,
+.ss-dsh *,
+.ss-dsh *::before,
+.ss-dsh *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.ss-dsh .ss-card:hover,
+.ss-dsh .ss-soft-card:hover,
+.ss-dsh .ss-btn:hover {
+  transform: none;
+}
+
 .ss-card-highlight {
   border: 0.8px solid rgba(255, 64, 23, 0.18);
   background: #fff8f6;

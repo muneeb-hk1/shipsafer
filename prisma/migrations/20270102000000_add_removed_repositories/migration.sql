@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "removedGitHubRepositoryIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

@@ -76,7 +76,7 @@ export default function Sidebar({
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          {/* <Logo size="lg" /> */}
+          <Logo size="lg" />
           <button
             ref={closeRef}
             type="button"
